@@ -57,7 +57,7 @@ export function TutoringProvider({ children }: { children: React.ReactNode }) {
     const [st, as, se] = await Promise.all([
       db.from("students").select("*"),
       db.from("assignments").select("*"),
-      db.from("sessions").select("*").order("session_date", { ascending: false }),
+      db.from("sessions").select("*").order("session_date", { ascending: false }).order("start_time", { ascending: false }),
     ]);
     for (const r of [st, as, se]) if (r.error) console.error("[tutoring] load", r.error.message);
     setData({
