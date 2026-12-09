@@ -111,6 +111,8 @@ export interface Expense {
   payment_status: ExpensePaymentStatus;
   payment_date?: string;
   notes?: string;
+  /** "payroll": a paid Tutor Payroll payout, read-only here. */
+  source?: "payroll";
   created_at: string;
   updated_at: string;
 }

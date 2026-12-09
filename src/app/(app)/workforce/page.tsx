@@ -155,7 +155,7 @@ export default function WorkforcePage() {
           columns={columns}
           data={rows}
           rowKey={(w) => w.id}
-          filters={[{ id: "status", label: "Status", value: (w) => w.status }]}
+          filters={[{ id: "status", label: "Status", value: (w) => w.status, defaultValue: "active" }]}
           onRowClick={(w) => router.push(`/workforce/${w.id}`)}
           searchPlaceholder="Search tutors…"
           searchAccessor={(w) =>

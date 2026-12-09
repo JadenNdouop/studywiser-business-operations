@@ -89,7 +89,7 @@ export default function AssignmentsPage() {
           data={assignments}
           rowKey={(a) => a.id}
           filters={[
-            { id: "status", label: "Status", value: (a) => a.status },
+            { id: "status", label: "Status", value: (a) => a.status, defaultValue: "active" },
             { id: "tutor", label: "Tutor", value: (a) => names.tutor(a.tutor_id) },
             { id: "billing", label: "Billing", value: (a) => a.billing_type },
           ]}

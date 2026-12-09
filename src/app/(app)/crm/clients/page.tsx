@@ -127,7 +127,7 @@ export default function ClientsPage() {
           columns={columns}
           data={clients}
           rowKey={(c) => c.id}
-          filters={[{ id: "status", label: "Status", value: (c) => c.status }]}
+          filters={[{ id: "status", label: "Status", value: (c) => c.status, defaultValue: "active" }]}
           onRowClick={(c) => router.push(`/crm/clients/${c.id}`)}
           searchPlaceholder="Search families…"
           searchAccessor={(c) =>

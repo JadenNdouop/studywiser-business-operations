@@ -59,7 +59,7 @@ export default function StudentsPage() {
           data={students}
           rowKey={(s) => s.id}
           filters={[
-            { id: "status", label: "Status", value: (s) => s.status },
+            { id: "status", label: "Status", value: (s) => s.status, defaultValue: "active" },
             { id: "tutor", label: "Tutor", value: (s) => (s.tutor_id ? names.tutor(s.tutor_id) : "No tutor") },
             { id: "family", label: "Family", value: (s) => names.parent(s.parent_id) },
           ]}

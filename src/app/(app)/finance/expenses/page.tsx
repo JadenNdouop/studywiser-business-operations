@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { MoreHorizontal, Plus } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
@@ -25,7 +26,10 @@ import { formatCurrency, formatDate } from "@/lib/utils";
 
 export default function ExpensesPage() {
   const { ready, expenses, markExpensePaid, deleteExpense } = useFinance();
+  const router = useRouter();
   const [editing, setEditing] = React.useState<Expense | null>(null);
+  // Tutor pay comes from Tutor Payroll; change it there, not here.
+  const open = (e: Expense) => (e.source === "payroll" ? router.push("/workforce/compensation") : setEditing(e));
   const [deleting, setDeleting] = React.useState<Expense | null>(null);
 
   const columns: DataTableColumn<Expense>[] = [
@@ -93,14 +97,20 @@ export default function ExpensesPage() {
                   Mark as paid
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem onClick={() => setEditing(e)}>Edit</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
-                onClick={() => setDeleting(e)}
-              >
-                Delete
-              </DropdownMenuItem>
+              {e.source === "payroll" ? (
+                <DropdownMenuItem onClick={() => open(e)}>Open in Tutor Payroll</DropdownMenuItem>
+              ) : (
+                <>
+                  <DropdownMenuItem onClick={() => setEditing(e)}>Edit</DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="text-destructive focus:text-destructive"
+                    onClick={() => setDeleting(e)}
+                  >
+                    Delete
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -135,7 +145,7 @@ export default function ExpensesPage() {
             { id: "category", label: "Category", value: (e) => e.category },
             { id: "paid", label: "Payment", value: (e) => e.payment_status },
           ]}
-          onRowClick={(e) => setEditing(e)}
+          onRowClick={open}
           searchPlaceholder="Search expenses…"
           searchAccessor={(e) =>
             `${e.payee} ${e.description ?? ""} ${humanizeStatus(e.category)}`

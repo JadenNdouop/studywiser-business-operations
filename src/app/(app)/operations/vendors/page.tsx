@@ -161,7 +161,7 @@ export default function VendorsPage() {
           data={rows}
           rowKey={(v) => v.id}
           filters={[
-            { id: "status", label: "Status", value: (v) => v.status },
+            { id: "status", label: "Status", value: (v) => v.status, defaultValue: "active" },
             { id: "category", label: "Category", value: (v) => v.category },
           ]}
           onRowClick={(v) => setEditing(v)}

@@ -257,11 +257,19 @@ export function attentionItems(
   }
 
   // Renewals coming up (vendors + subscriptions, within ~30 days)
-  const renewingVendors = vendors.filter(
-    (v) => v.status === "active" && renewalInfo(v.renewal_date)?.tone !== "normal" && v.renewal_date,
-  );
   const renewingSubs = subscriptions.filter(
     (s) => s.status === "active" && renewalInfo(s.renewal_date)?.tone !== "normal" && s.renewal_date,
+  );
+  // A vendor with its own subscription renews once, not twice.
+  const subVendors = new Set(subscriptions.map((s) => s.vendor_id).filter(Boolean));
+  const subNames = new Set(subscriptions.map((s) => s.service_name.trim().toLowerCase()));
+  const renewingVendors = vendors.filter(
+    (v) =>
+      v.status === "active" &&
+      renewalInfo(v.renewal_date)?.tone !== "normal" &&
+      v.renewal_date &&
+      !subVendors.has(v.id) &&
+      !subNames.has(v.name.trim().toLowerCase()),
   );
   const renewCount = renewingVendors.length + renewingSubs.length;
   if (renewCount > 0) {

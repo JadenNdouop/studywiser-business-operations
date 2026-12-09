@@ -300,7 +300,8 @@ async function selectWorkerPayments(): Promise<{ payments: Rec[]; items: Rec[] }
   const items: Rec[] = [];
   for (const { row } of rows) {
     const batch = readText(row.PaymentBatchID);
-    if (!batch || row.Status === "Void") continue;
+    // Only money actually sent: the Monday payroll gives lines a batch ID while they are still unpaid.
+    if (!batch || row.Status !== "Paid") continue;
     const paid = readNum(row.AmountPaid) ?? readNum(row.AmountOwed) ?? 0;
     const p =
       payments.get(batch) ??
@@ -393,7 +394,45 @@ export async function select(table: string): Promise<Rec[]> {
     case "worker_payment_items":
       return (await selectWorkerPayments()).items;
   }
+  if (table === "expenses") return [...(await selectPlain(TABLES.expenses)), ...(await selectPayrollExpenses())];
   return selectPlain(TABLES[table]);
+}
+
+/**
+ * Paid tutor payroll is money out, so each payout shows as a "Tutor pay" expense.
+ * Read-only: these live on Tutor Payroll, not the Expenses tab.
+ */
+async function selectPayrollExpenses(): Promise<Rec[]> {
+  const [{ payments, items }, tutors] = await Promise.all([selectWorkerPayments(), loadTab("Tutors")]);
+  const names = new Map(
+    tutors.rows.map(({ row }) => [
+      readText(row.TutorID),
+      [readText(row.FirstName), readText(row.LastName)].filter(Boolean).join(" "),
+    ]),
+  );
+  const count = new Map<string, number>();
+  for (const i of items) count.set(i.worker_payment_id as string, (count.get(i.worker_payment_id as string) ?? 0) + 1);
+  return payments
+    .filter((p) => p.payment_date && (p.amount as number) > 0)
+    .map((p) => {
+      const n = count.get(p.id as string) ?? 0;
+      return {
+        id: `PAYROLL-${p.id}`,
+        source: "payroll",
+        payee: names.get(p.worker_id as string) || (p.worker_id as string) || "Tutor",
+        date: p.payment_date,
+        category: "tutor_compensation",
+        description: `Tutor pay · ${n} session${n === 1 ? "" : "s"}`,
+        amount: p.amount,
+        payment_method: p.payment_method,
+        recurring_status: "one_time",
+        payment_status: "paid",
+        payment_date: p.payment_date,
+        notes: "From Tutor Payroll",
+        created_at: p.created_at,
+        updated_at: p.created_at,
+      };
+    });
 }
 
 export async function insert(table: string, values: Rec[]): Promise<void> {
