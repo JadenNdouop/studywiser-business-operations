@@ -42,7 +42,14 @@ const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? o
 const DAY = 86_400_000;
 
 export function opsSignals(d: OpsInputs, ref: string, now = Date.now()): OpsSignals {
-  const toReview = d.sessions.filter((s) => s.review_status === "needs_review" || s.review_status === "pending_review");
+  // Only sessions that still feed an invoice or payroll. Old imported sessions marked
+  // Not Billable can carry a stale "needs review" flag; they stay findable via the
+  // Review filter on the Sessions page but don't count as work to do.
+  const toReview = d.sessions.filter(
+    (s) =>
+      (s.review_status === "needs_review" || s.review_status === "pending_review") &&
+      s.billing_status !== "not_billable",
+  );
   const drafts = d.invoices.filter((i) => i.status === "draft");
   const overdue = d.invoices.filter((i) => effectiveInvoiceStatus(i, ref) === "overdue");
   const newRegs = d.leads.filter((l) => l.pipeline_stage === "new_lead");

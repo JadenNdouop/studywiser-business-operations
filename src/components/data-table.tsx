@@ -212,7 +212,7 @@ export function DataTable<T>({
                 <label
                   key={f.id}
                   className={cn(
-                    "relative flex h-9 items-center rounded-lg border bg-card pl-3 text-sm transition-colors",
+                    "relative flex h-9 items-center rounded-lg border bg-card pl-3 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/40",
                     picks[f.id] && "border-primary/40 bg-primary/5",
                   )}
                 >
@@ -356,7 +356,7 @@ export function DataTable<T>({
                     setPageSize(Number(e.target.value));
                     setPage(0);
                   }}
-                  className="h-8 cursor-pointer appearance-none rounded-md border border-input bg-card pl-3 pr-8 text-sm text-foreground"
+                  className="h-8 cursor-pointer appearance-none rounded-md border border-input bg-card pl-3 pr-8 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                 >
                   {pageSizeOptions.map((n) => (
                     <option key={n} value={n}>

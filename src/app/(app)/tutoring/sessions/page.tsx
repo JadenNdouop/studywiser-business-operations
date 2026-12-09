@@ -75,14 +75,12 @@ export default function SessionsPage() {
     {
       id: "charge",
       header: "Family charge",
-      align: "right",
       accessor: (s) => amounts(s).charge?.value ?? 0,
       cell: (s) => <Amount a={amounts(s).charge} />,
     },
     {
       id: "pay",
       header: "Tutor pay",
-      align: "right",
       accessor: (s) => amounts(s).pay?.value ?? 0,
       cell: (s) => <Amount a={amounts(s).pay} />,
     },
@@ -166,13 +164,13 @@ type Est = { value: number; estimate: boolean } | null;
 
 function Amount({ a }: { a: Est }) {
   if (!a) return <span className="text-muted-foreground">—</span>;
-  if (!a.estimate) return <span className="tabular-nums">{formatCurrency(a.value)}</span>;
   return (
     <span
-      className="tabular-nums text-muted-foreground"
-      title="Expected from the assignment's rate. It's recorded when the session is invoiced or paid."
+      className="whitespace-nowrap tabular-nums"
+      title={a.estimate ? "Expected from the assignment's rate. It's recorded when the session is invoiced or paid." : undefined}
     >
-      {formatCurrency(a.value)} <span className="text-[11px]">est.</span>
+      {formatCurrency(a.value)}
+      {a.estimate && <span className="ml-1 text-[11px] text-muted-foreground">est.</span>}
     </span>
   );
 }
