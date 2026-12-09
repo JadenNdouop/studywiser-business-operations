@@ -40,3 +40,21 @@ export function formatDate(value: string | null | undefined, empty = "—"): str
   const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
   return d.toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
 }
+
+/** "17:30" → "5:30 PM". Anything that isn't HH:MM is returned as is. */
+export function formatTime(value: string | null | undefined): string {
+  if (!value) return "";
+  const m = /^(\d{1,2}):(\d{2})/.exec(value);
+  if (!m) return value;
+  const h = Number(m[1]);
+  return `${h % 12 || 12}:${m[2]} ${h < 12 ? "AM" : "PM"}`;
+}
+
+/** "17:30"–"18:30" → "5:30 – 6:30 PM"; AM/PM shown once when both match. */
+export function formatTimeRange(start?: string | null, end?: string | null): string {
+  const a = formatTime(start);
+  const b = formatTime(end);
+  if (!a || !b) return a || b;
+  if (a.slice(-2) === b.slice(-2)) return `${a.slice(0, -3)} – ${b}`;
+  return `${a} – ${b}`;
+}

@@ -12,7 +12,7 @@ import { SelectField, TextField } from "@/components/tutoring/fields";
 import { useOffice } from "@/lib/office/store";
 import { APPLICATION_STATUSES, fullName, type Application } from "@/lib/office/types";
 
-type View = "active" | "all";
+type View = "active" | "finished" | "all";
 const DONE = new Set(["approved", "rejected", "withdrawn"]);
 
 export default function ApplicationsPage() {
@@ -20,7 +20,8 @@ export default function ApplicationsPage() {
   const [view, setView] = React.useState<View>("active");
   const [editing, setEditing] = React.useState<Application | null>(null);
   const active = applications.filter((a) => !DONE.has(a.status));
-  const shown = view === "active" ? active : applications;
+  const finished = applications.filter((a) => DONE.has(a.status));
+  const shown = view === "active" ? active : view === "finished" ? finished : applications;
 
   const columns: DataTableColumn<Application>[] = [
     {
@@ -45,7 +46,7 @@ export default function ApplicationsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Tutor Applications"
-        description="Applications from the website's Become a Tutor form (Applications tab)."
+        description="Applications from the website's Become a Tutor form. Once approved, rejected or withdrawn they move out of the way."
       />
       {!ready ? (
         <LoadingState />
@@ -63,6 +64,7 @@ export default function ApplicationsPage() {
               onChange={setView}
               options={[
                 ["active", "In progress", active.length],
+                ["finished", "Approved, rejected or withdrawn", finished.length],
                 ["all", "All", applications.length],
               ]}
             />

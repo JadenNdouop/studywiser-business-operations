@@ -21,6 +21,10 @@ import { LeadFormDialog } from "@/components/crm/lead-form-dialog";
 import { useCrm } from "@/lib/crm/store";
 import { ALL_STAGES, type Lead } from "@/lib/crm/types";
 import { getStatusMeta } from "@/lib/status";
+import { FilterChips } from "@/components/office/detail";
+
+type View = "open" | "finished" | "all";
+const FINISHED = new Set<string>(["converted", "lost"]);
 import { humanizeStatus } from "@/lib/status";
 import { cn, formatCurrency, formatDate } from "@/lib/utils";
 
@@ -38,7 +42,11 @@ export default function LeadsPage() {
   const [editing, setEditing] = React.useState<Lead | null>(null);
   const [deleting, setDeleting] = React.useState<Lead | null>(null);
 
-  const rows = leads;
+  // Enrolled (converted) and Lost registrations are finished: hidden unless asked for.
+  const [view, setView] = React.useState<View>("open");
+  const open = leads.filter((l) => !FINISHED.has(l.pipeline_stage));
+  const finished = leads.filter((l) => FINISHED.has(l.pipeline_stage));
+  const rows = view === "open" ? open : view === "finished" ? finished : leads;
 
   const columns: DataTableColumn<Lead>[] = [
     {
@@ -133,7 +141,7 @@ export default function LeadsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Registrations"
-        description="Prospective families and where they are in the pipeline."
+        description="Families who signed up on the website. Enrolled and lost registrations move out of the way; see them under Enrolled or lost."
         actions={
           <LeadFormDialog
             trigger={
@@ -152,6 +160,17 @@ export default function LeadsPage() {
           columns={columns}
           data={rows}
           rowKey={(l) => l.id}
+          toolbar={
+            <FilterChips<View>
+              value={view}
+              onChange={setView}
+              options={[
+                ["open", "In progress", open.length],
+                ["finished", "Enrolled or lost", finished.length],
+                ["all", "All", leads.length],
+              ]}
+            />
+          }
           filters={[
             {
               id: "stage",

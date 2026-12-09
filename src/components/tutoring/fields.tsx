@@ -2,6 +2,8 @@
 
 /** Small form controls for the tutoring edit dialogs (plain FormData). */
 
+import { ChevronDown } from "lucide-react";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getStatusMeta } from "@/lib/status";
@@ -44,11 +46,12 @@ export function SelectField({
   return (
     <div className="space-y-1.5">
       <Label htmlFor={name}>{label}</Label>
+      <div className="relative">
       <select
         id={name}
         name={name}
         defaultValue={defaultValue ?? ""}
-        className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        className="flex h-9 w-full cursor-pointer appearance-none rounded-md border border-input bg-transparent py-1 pl-3 pr-10 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
       >
         {allowEmpty && <option value="">—</option>}
         {options.map((o) => {
@@ -60,6 +63,8 @@ export function SelectField({
           );
         })}
       </select>
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      </div>
     </div>
   );
 }

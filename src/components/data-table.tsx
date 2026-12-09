@@ -223,7 +223,7 @@ export function DataTable<T>({
                       setPicks((p) => ({ ...p, [f.id]: e.target.value }));
                       setPage(0);
                     }}
-                    className="h-full max-w-48 cursor-pointer appearance-none truncate bg-transparent pl-1.5 pr-7 font-medium outline-none [field-sizing:content]"
+                    className="h-full max-w-48 cursor-pointer appearance-none truncate bg-transparent pl-1.5 pr-8 font-medium outline-none [field-sizing:content]"
                   >
                     <option value="">All</option>
                     {filterOptions[i].map(([v, label]) => (
@@ -232,7 +232,7 @@ export function DataTable<T>({
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-muted-foreground" />
+                  <ChevronDown className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-muted-foreground" />
                 </label>
               ))}
               {activeFilters.length > 0 && (
@@ -349,20 +349,23 @@ export function DataTable<T>({
           <div className="flex items-center gap-4">
             <label className="flex items-center gap-2 text-sm text-muted-foreground">
               Rows
-              <select
-                value={pageSize}
-                onChange={(e) => {
-                  setPageSize(Number(e.target.value));
-                  setPage(0);
-                }}
-                className="h-8 rounded-md border border-input bg-transparent px-2 text-sm"
-              >
-                {pageSizeOptions.map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
+              <span className="relative">
+                <select
+                  value={pageSize}
+                  onChange={(e) => {
+                    setPageSize(Number(e.target.value));
+                    setPage(0);
+                  }}
+                  className="h-8 cursor-pointer appearance-none rounded-md border border-input bg-card pl-3 pr-8 text-sm text-foreground"
+                >
+                  {pageSizeOptions.map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              </span>
             </label>
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">

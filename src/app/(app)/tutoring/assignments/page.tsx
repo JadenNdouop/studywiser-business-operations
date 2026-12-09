@@ -43,7 +43,18 @@ export default function AssignmentsPage() {
     },
     { id: "parent", header: "Parent", accessor: (a) => names.parent(a.parent_id), sortable: true },
     { id: "tutor", header: "Tutor", accessor: (a) => names.tutor(a.tutor_id), sortable: true },
-    { id: "student", header: "Student", accessor: (a) => names.student(a.primary_student_id) },
+    {
+      id: "student",
+      header: "Student",
+      // A group has no single student: say so instead of showing a dash.
+      accessor: (a) => (/group/i.test(a.billing_type ?? "") ? "Group" : names.student(a.primary_student_id)),
+      cell: (a) =>
+        /group/i.test(a.billing_type ?? "") ? (
+          <span className="text-muted-foreground">Group</span>
+        ) : (
+          names.student(a.primary_student_id)
+        ),
+    },
     {
       id: "rates",
       header: "Family / Tutor rate",

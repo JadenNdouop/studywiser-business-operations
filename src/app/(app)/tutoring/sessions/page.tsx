@@ -7,7 +7,7 @@ import { FormDialog } from "@/components/form-dialog";
 import { PageHeader } from "@/components/page-header";
 import { LoadingState } from "@/components/states/loading-state";
 import { StatusBadge } from "@/components/status-badge";
-import { SelectField, TextField, money, readForm } from "@/components/tutoring/fields";
+import { SelectField, TextField, readForm } from "@/components/tutoring/fields";
 import { useNames } from "@/components/tutoring/lookups";
 import { useTutoring } from "@/lib/tutoring/store";
 import {
@@ -16,12 +16,35 @@ import {
   REVIEW_STATUSES,
   type Session,
 } from "@/lib/tutoring/types";
-import { formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, formatTimeRange } from "@/lib/utils";
 
 export default function SessionsPage() {
-  const { ready, sessions, updateSession } = useTutoring();
+  const { ready, sessions, assignments, updateSession } = useTutoring();
   const names = useNames();
   const [editing, setEditing] = React.useState<Session | null>(null);
+
+  // What the family is charged and the tutor earns. Recorded amounts come from the
+  // Sunday invoice run and the Monday payroll run; until then, show the expected
+  // amount from the assignment's rates (in grey, marked "est.").
+  const amounts = (s: Session): { charge: Est; pay: Est } => {
+    const a = assignments.find((x) => x.id === s.assignment_id);
+    const minutes = s.billable_minutes ?? s.actual_minutes ?? 0;
+    const est = (rate?: number, mins = minutes): Est =>
+      rate != null && mins > 0 ? { value: Math.round((rate * mins * 100) / 60) / 100, estimate: true } : null;
+    const charge: Est =
+      s.client_charge != null
+        ? { value: s.client_charge, estimate: false }
+        : s.billing_status === "not_billable"
+          ? null
+          : est(s.client_hourly_rate ?? a?.client_hourly_rate);
+    const pay: Est =
+      s.tutor_compensation != null
+        ? { value: s.tutor_compensation, estimate: false }
+        : s.attendance_status === "completed"
+          ? est(s.tutor_hourly_rate ?? a?.tutor_hourly_rate, s.payable_minutes ?? s.actual_minutes ?? 0)
+          : null;
+    return { charge, pay };
+  };
 
   const columns: DataTableColumn<Session>[] = [
     {
@@ -31,17 +54,17 @@ export default function SessionsPage() {
       sortable: true,
       cell: (s) => (
         <div>
-          <div className="font-medium">{formatDate(s.session_date)}</div>
-          <div className="text-xs text-muted-foreground">
-            {[s.start_time, s.end_time].filter(Boolean).join("–")}
+          <div className="whitespace-nowrap font-medium">{formatDate(s.session_date)}</div>
+          <div className="whitespace-nowrap text-xs text-muted-foreground">
+            {formatTimeRange(s.start_time, s.end_time)}
           </div>
         </div>
       ),
     },
-    { id: "tutor", header: "Tutor", accessor: (s) => names.tutor(s.tutor_id), sortable: true },
-    { id: "parent", header: "Family", accessor: (s) => names.parent(s.parent_id), sortable: true },
+    { id: "tutor", header: "Tutor", accessor: (s) => names.tutor(s.tutor_id), sortable: true, className: "whitespace-nowrap" },
+    { id: "parent", header: "Family", accessor: (s) => names.parent(s.parent_id), sortable: true, className: "whitespace-nowrap" },
     { id: "assignment", header: "Assignment", accessor: (s) => (s.assignment_id ? names.assignment(s.assignment_id) : "Not linked") },
-    { id: "minutes", header: "Min", accessor: (s) => s.actual_minutes ?? "", align: "right" },
+    { id: "minutes", header: "Mins", accessor: (s) => s.actual_minutes ?? "", align: "right" },
     {
       id: "attendance",
       header: "Attendance",
@@ -50,15 +73,18 @@ export default function SessionsPage() {
       cell: (s) => (s.attendance_status ? <StatusBadge status={s.attendance_status} /> : "—"),
     },
     {
-      id: "money",
-      header: "Charge / Pay",
-      accessor: (s) => s.client_charge ?? 0,
-      cell: (s) =>
-        s.client_charge == null && s.tutor_compensation == null ? (
-          <span className="text-muted-foreground">—</span>
-        ) : (
-          <span className="tabular-nums">{`${money(s.client_charge)} / ${money(s.tutor_compensation)}`}</span>
-        ),
+      id: "charge",
+      header: "Family charge",
+      align: "right",
+      accessor: (s) => amounts(s).charge?.value ?? 0,
+      cell: (s) => <Amount a={amounts(s).charge} />,
+    },
+    {
+      id: "pay",
+      header: "Tutor pay",
+      align: "right",
+      accessor: (s) => amounts(s).pay?.value ?? 0,
+      cell: (s) => <Amount a={amounts(s).pay} />,
     },
     {
       id: "billing",
@@ -104,7 +130,7 @@ export default function SessionsPage() {
       )}
       {editing && (
         <FormDialog
-          title={`Session ${editing.session_date ?? ""} · ${names.tutor(editing.tutor_id)}`}
+          title={`${formatDate(editing.session_date)} · ${names.tutor(editing.tutor_id)}`}
           description={editing.id}
           open
           onOpenChange={(o) => !o && setEditing(null)}
@@ -133,5 +159,20 @@ export default function SessionsPage() {
         </FormDialog>
       )}
     </div>
+  );
+}
+
+type Est = { value: number; estimate: boolean } | null;
+
+function Amount({ a }: { a: Est }) {
+  if (!a) return <span className="text-muted-foreground">—</span>;
+  if (!a.estimate) return <span className="tabular-nums">{formatCurrency(a.value)}</span>;
+  return (
+    <span
+      className="tabular-nums text-muted-foreground"
+      title="Expected from the assignment's rate. It's recorded when the session is invoiced or paid."
+    >
+      {formatCurrency(a.value)} <span className="text-[11px]">est.</span>
+    </span>
   );
 }
