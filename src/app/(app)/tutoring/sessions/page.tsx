@@ -290,10 +290,9 @@ function Amount({ a }: { a: Est }) {
   return (
     <span
       className="whitespace-nowrap tabular-nums"
-      title={a.estimate ? "Expected from the assignment's rate. It's recorded when the session is invoiced or paid." : undefined}
+      title={a.estimate ? "Worked out from the assignment's rate (1-hour minimum). Not invoiced or paid yet." : undefined}
     >
       {formatCurrency(a.value)}
-      {a.estimate && <span className="ml-1 text-[11px] text-muted-foreground">est.</span>}
     </span>
   );
 }
