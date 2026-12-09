@@ -29,14 +29,15 @@ export const STATUS_REGISTRY: Record<string, StatusMeta> = {
   cancelled: { label: "Cancelled", variant: "muted" },
   archived: { label: "Archived", variant: "muted" },
   on_leave: { label: "On Leave", variant: "warning" },
+  onboarding: { label: "Onboarding", variant: "info" },
 
-  // Lead pipeline
-  new_lead: { label: "New Lead", variant: "info" },
+  // Lead pipeline (labels match the Registrations tab's Status column)
+  new_lead: { label: "New Inquiry", variant: "info" },
   contacted: { label: "Contacted", variant: "info" },
-  consultation: { label: "Consultation", variant: "info" },
+  consultation: { label: "Consultation Scheduled", variant: "info" },
   interested: { label: "Interested", variant: "info" },
-  enrollment_pending: { label: "Enrollment Pending", variant: "warning" },
-  converted: { label: "Converted", variant: "success" },
+  enrollment_pending: { label: "Tutor Matching", variant: "warning" },
+  converted: { label: "Enrolled", variant: "success" },
 
   // Invoice / payment
   draft: { label: "Draft", variant: "muted" },
@@ -55,6 +56,19 @@ export const STATUS_REGISTRY: Record<string, StatusMeta> = {
   in_progress: { label: "In Progress", variant: "info" },
   blocked: { label: "Blocked", variant: "destructive" },
   completed: { label: "Completed", variant: "success" },
+
+  // Tutoring (Students / Assignments / Sessions tabs)
+  ended: { label: "Ended", variant: "muted" },
+  no_show: { label: "No Show", variant: "destructive" },
+  late_cancellation: { label: "Late Cancellation", variant: "warning" },
+  excused: { label: "Excused", variant: "muted" },
+  rescheduled: { label: "Rescheduled", variant: "info" },
+  ready: { label: "Ready", variant: "info" },
+  invoiced: { label: "Invoiced", variant: "success" },
+  not_billable: { label: "Not Billable", variant: "muted" },
+  pending_review: { label: "Pending Review", variant: "warning" },
+  approved: { label: "Approved", variant: "success" },
+  needs_review: { label: "Needs Review", variant: "destructive" },
 
   // Priorities
   low: { label: "Low", variant: "muted" },

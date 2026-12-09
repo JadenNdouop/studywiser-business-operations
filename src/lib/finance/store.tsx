@@ -32,7 +32,7 @@ import type {
   RevenueEntry,
 } from "./types";
 import { DEMO_MODE } from "@/lib/demo-mode";
-import { createClient as createSupabaseClient } from "@/lib/supabase/client";
+import { createSheetClient } from "@/lib/sheets/client";
 
 const STORAGE_KEY = "studywiser_finance_v1";
 const YEAR = new Date().getFullYear();
@@ -128,7 +128,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = React.useState(false);
 
   const supabase = React.useMemo(
-    () => (DEMO_MODE ? null : createSupabaseClient()),
+    () => (DEMO_MODE ? null : createSheetClient()),
     [],
   );
 

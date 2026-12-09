@@ -89,10 +89,10 @@ describe("pipeline funnel", () => {
     ] as Lead[];
     const funnel = pipelineFunnel(leads);
     const byName = Object.fromEntries(funnel.map((f) => [f.name, f.value]));
-    expect(byName["New Lead"]).toBe(2);
+    expect(byName["New Inquiry"]).toBe(2);
     expect(byName["Contacted"]).toBe(1);
-    expect(byName["Converted"]).toBe(1);
-    expect(byName["Consultation"]).toBe(0);
+    expect(byName["Enrolled"]).toBe(1);
+    expect(byName["Consultation Scheduled"]).toBe(0);
   });
 });
 

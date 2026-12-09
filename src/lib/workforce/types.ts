@@ -8,7 +8,7 @@
  */
 
 export type WorkerType = "employee" | "tutor" | "contractor";
-export type WorkerStatus = "active" | "inactive" | "on_leave";
+export type WorkerStatus = "active" | "onboarding" | "inactive" | "on_leave";
 export type CompensationType = "hourly" | "salary" | "per_session" | "flat_rate";
 
 export interface Worker {
@@ -66,6 +66,7 @@ export interface WorkerPaymentItem {
 export const WORKER_TYPES: WorkerType[] = ["employee", "tutor", "contractor"];
 export const WORKER_STATUSES: WorkerStatus[] = [
   "active",
+  "onboarding",
   "inactive",
   "on_leave",
 ];

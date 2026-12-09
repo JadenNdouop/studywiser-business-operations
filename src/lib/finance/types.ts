@@ -85,6 +85,8 @@ export type ExpenseCategory =
   | "technology"
   | "website"
   | "professional_services"
+  | "background_checks"
+  | "travel"
   | "other";
 
 // Stored statuses; "overdue" is computed from due_date, never stored.
@@ -129,6 +131,8 @@ export const EXPENSE_CATEGORIES: ExpenseCategory[] = [
   "technology",
   "website",
   "professional_services",
+  "background_checks",
+  "travel",
   "other",
 ];
 

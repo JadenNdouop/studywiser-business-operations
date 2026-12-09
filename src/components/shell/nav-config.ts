@@ -80,6 +80,16 @@ export const navGroups: NavGroup[] = [
     ],
   },
   {
+    label: "Tutoring",
+    icon: GraduationCap,
+    accent: "teal",
+    items: [
+      { title: "Students", href: "/tutoring/students", icon: GraduationCap, ready: true },
+      { title: "Assignments", href: "/tutoring/assignments", icon: Users, ready: true },
+      { title: "Sessions", href: "/tutoring/sessions", icon: CalendarDays, ready: true },
+    ],
+  },
+  {
     label: "Workforce",
     icon: Briefcase,
     accent: "violet",

@@ -24,7 +24,7 @@ import type {
   WorkerPaymentItem,
 } from "./types";
 import { DEMO_MODE } from "@/lib/demo-mode";
-import { createClient as createSupabaseClient } from "@/lib/supabase/client";
+import { createSheetClient } from "@/lib/sheets/client";
 
 const STORAGE_KEY = "studywiser_workforce_v1";
 
@@ -108,7 +108,7 @@ export function WorkforceProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = React.useState(false);
 
   const supabase = React.useMemo(
-    () => (DEMO_MODE ? null : createSupabaseClient()),
+    () => (DEMO_MODE ? null : createSheetClient()),
     [],
   );
 
@@ -339,7 +339,12 @@ export function WorkforceProvider({ children }: { children: React.ReactNode }) {
         items: [...newItems, ...d.items],
       }));
       fire(async () => {
-        await ok(supabase!.from("worker_payments").insert(payment));
+        // The Sheet records a payout on the payroll rows it covers.
+        await ok(
+          supabase!
+            .from("worker_payments")
+            .insert({ ...payment, record_ids: toPay.map((r) => r.id) }),
+        );
         await ok(supabase!.from("worker_payment_items").insert(newItems));
       });
       return paymentId;

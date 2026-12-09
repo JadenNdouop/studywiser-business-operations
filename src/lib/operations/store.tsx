@@ -28,7 +28,7 @@ import type {
   Vendor,
 } from "./types";
 import { DEMO_MODE } from "@/lib/demo-mode";
-import { createClient as createSupabaseClient } from "@/lib/supabase/client";
+import { createSheetClient } from "@/lib/sheets/client";
 
 const STORAGE_KEY = "studywiser_operations_v1";
 
@@ -188,7 +188,7 @@ export function OperationsProvider({
   const [ready, setReady] = React.useState(false);
 
   const supabase = React.useMemo(
-    () => (DEMO_MODE ? null : createSupabaseClient()),
+    () => (DEMO_MODE ? null : createSheetClient()),
     [],
   );
 

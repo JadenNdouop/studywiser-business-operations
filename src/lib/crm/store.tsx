@@ -27,7 +27,7 @@ import type {
   PipelineStage,
 } from "./types";
 import { DEMO_MODE } from "@/lib/demo-mode";
-import { createClient as createSupabaseClient } from "@/lib/supabase/client";
+import { createSheetClient } from "@/lib/sheets/client";
 
 const STORAGE_KEY = "studywiser_crm_v1";
 
@@ -86,7 +86,7 @@ export function CrmProvider({ children }: { children: React.ReactNode }) {
 
   // One Supabase client for the provider's lifetime (null in demo mode).
   const supabase = React.useMemo(
-    () => (DEMO_MODE ? null : createSupabaseClient()),
+    () => (DEMO_MODE ? null : createSheetClient()),
     [],
   );
 

@@ -26,7 +26,7 @@ import type {
   Vendor,
 } from "@/lib/operations/types";
 import { renewalInfo } from "@/lib/operations/renewals";
-import { humanizeStatus } from "@/lib/status";
+import { getStatusMeta, humanizeStatus } from "@/lib/status";
 
 const MONTH_LABELS = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -144,7 +144,7 @@ export function pipelineFunnel(leads: Lead[]): BreakdownSlice[] {
     counts.set(l.pipeline_stage, (counts.get(l.pipeline_stage) ?? 0) + 1);
   }
   return PIPELINE_STAGES.map((stage) => ({
-    name: humanizeStatus(stage),
+    name: getStatusMeta(stage).label,
     value: counts.get(stage) ?? 0,
   }));
 }

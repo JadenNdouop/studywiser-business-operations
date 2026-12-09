@@ -56,6 +56,13 @@ interface Accent {
  * class strings (not built dynamically) so Tailwind keeps them in the build.
  */
 const ACCENTS: Record<string, Accent> = {
+  teal: {
+    icon: "text-teal-600 dark:text-teal-400",
+    rail: "border-teal-500/30",
+    activeBg: "bg-teal-500/10",
+    activeText: "text-teal-700 dark:text-teal-300",
+    dot: "bg-teal-500",
+  },
   emerald: {
     icon: "text-emerald-600 dark:text-emerald-400",
     rail: "border-emerald-500/30",
