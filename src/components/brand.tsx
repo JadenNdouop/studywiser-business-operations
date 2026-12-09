@@ -6,9 +6,12 @@ import { cn } from "@/lib/utils";
 export function Brand({
   className,
   iconOnly = false,
+  inverted = false,
 }: {
   className?: string;
   iconOnly?: boolean;
+  /** On the blue sidebar: white text, and always the white logo tile. */
+  inverted?: boolean;
 }) {
   return (
     <div className={cn("flex items-center gap-2.5", className)}>
@@ -19,7 +22,7 @@ export function Brand({
         width={32}
         height={32}
         priority
-        className="h-8 w-8 shrink-0 rounded-lg dark:hidden"
+        className={cn("h-8 w-8 shrink-0 rounded-lg", !inverted && "dark:hidden")}
       />
       <Image
         src="/studywiser-badge.png"
@@ -27,14 +30,14 @@ export function Brand({
         width={32}
         height={32}
         priority
-        className="hidden h-8 w-8 shrink-0 rounded-lg dark:block"
+        className={cn("hidden h-8 w-8 shrink-0 rounded-lg", !inverted && "dark:block")}
       />
       {!iconOnly && (
         <span className="flex flex-col leading-none">
           <span className="text-sm font-semibold tracking-tight">
             StudyWiser
           </span>
-          <span className="text-xs font-medium text-muted-foreground">
+          <span className={cn("text-xs font-medium", inverted ? "text-white/70" : "text-muted-foreground")}>
             Operations
           </span>
         </span>

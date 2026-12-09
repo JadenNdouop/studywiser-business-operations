@@ -16,7 +16,7 @@ import { TaskFormDialog } from "@/components/operations/task-form-dialog";
 import { ProgressBar } from "@/components/operations/progress-bar";
 import { useOperations } from "@/lib/operations/store";
 import type { Task } from "@/lib/operations/types";
-import { cn, formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency, formatDate } from "@/lib/utils";
 
 export default function ProjectDetailPage() {
   const params = useParams<{ id: string }>();
@@ -179,7 +179,7 @@ export default function ProjectDetailPage() {
                             {t.title}
                           </span>
                           <span className="ml-2 text-xs text-muted-foreground">
-                            {t.due_date ? `due ${t.due_date}` : ""}
+                            {t.due_date ? `due ${formatDate(t.due_date)}` : ""}
                           </span>
                         </button>
                         {!isDone && t.priority && (
@@ -214,8 +214,8 @@ export default function ProjectDetailPage() {
             <CardContent className="space-y-4">
               <ProgressBar value={project.progress_percent ?? 0} />
               <div className="grid gap-x-6 gap-y-4">
-                <Detail label="Start date" value={project.start_date} />
-                <Detail label="Due date" value={project.due_date} />
+                <Detail label="Start date" value={formatDate(project.start_date, "")} />
+                <Detail label="Due date" value={formatDate(project.due_date, "")} />
                 <Detail
                   label="Budget"
                   value={

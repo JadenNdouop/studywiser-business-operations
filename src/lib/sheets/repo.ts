@@ -255,6 +255,7 @@ async function insertRevenue(values: Rec[]): Promise<void> {
         Amount: Number(v.amount) || 0,
         Currency: "USD",
         Status: "Received",
+        VerifiedBy: "Manual Entry",
         Notes: `[${title(String(v.category ?? "other"))}] ${v.description ?? ""}`.trim(),
       }),
     ),

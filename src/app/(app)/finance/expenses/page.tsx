@@ -21,7 +21,7 @@ import { useFinance } from "@/lib/finance/store";
 import { effectiveExpenseStatus } from "@/lib/finance/reporting";
 import type { Expense } from "@/lib/finance/types";
 import { humanizeStatus } from "@/lib/status";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatDate } from "@/lib/utils";
 
 export default function ExpensesPage() {
   const { ready, expenses, markExpensePaid, deleteExpense } = useFinance();
@@ -59,7 +59,7 @@ export default function ExpensesPage() {
       id: "due",
       header: "Due",
       accessor: (e) => e.due_date ?? "",
-      cell: (e) => e.due_date ?? "—",
+      cell: (e) => formatDate(e.due_date),
     },
     {
       id: "amount",
@@ -131,6 +131,10 @@ export default function ExpensesPage() {
           columns={columns}
           data={expenses}
           rowKey={(e) => e.id}
+          filters={[
+            { id: "category", label: "Category", value: (e) => e.category },
+            { id: "paid", label: "Payment", value: (e) => e.payment_status },
+          ]}
           onRowClick={(e) => setEditing(e)}
           searchPlaceholder="Search expenses…"
           searchAccessor={(e) =>

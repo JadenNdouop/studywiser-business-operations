@@ -58,6 +58,11 @@ export default function StudentsPage() {
           columns={columns}
           data={students}
           rowKey={(s) => s.id}
+          filters={[
+            { id: "status", label: "Status", value: (s) => s.status },
+            { id: "tutor", label: "Tutor", value: (s) => (s.tutor_id ? names.tutor(s.tutor_id) : "No tutor") },
+            { id: "family", label: "Family", value: (s) => names.parent(s.parent_id) },
+          ]}
           onRowClick={setEditing}
           searchPlaceholder="Search students…"
           emptyTitle="No students yet"

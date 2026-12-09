@@ -133,7 +133,7 @@ export function WorkerFormDialog({
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit worker" : "New worker"}</DialogTitle>
+          <DialogTitle>{isEdit ? "Edit tutor" : "New tutor"}</DialogTitle>
           <DialogDescription>
             {isEdit
               ? "Update this worker's details."

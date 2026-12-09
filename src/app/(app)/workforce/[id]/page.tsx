@@ -32,7 +32,7 @@ import {
 } from "@/lib/workforce/reporting";
 import type { CompensationRecord } from "@/lib/workforce/types";
 import { humanizeStatus } from "@/lib/status";
-import { cn, formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency, formatDate } from "@/lib/utils";
 
 const RATE_SUFFIX: Record<string, string> = {
   hourly: "/ hr",
@@ -263,7 +263,7 @@ export default function WorkerDetailPage() {
                             {formatCurrency(p.amount)}
                           </p>
                           <p className="text-xs text-muted-foreground">
-                            {p.payment_date}
+                            {formatDate(p.payment_date)}
                             {p.payment_method
                               ? ` · ${humanizeStatus(p.payment_method)}`
                               : ""}
@@ -299,7 +299,7 @@ export default function WorkerDetailPage() {
             <CardContent className="grid gap-x-6 gap-y-4">
               <Detail icon={Mail} label="Email" value={worker.email} />
               <Detail icon={Phone} label="Phone" value={worker.phone} />
-              <Detail label="Start date" value={worker.start_date} />
+              <Detail label="Start date" value={formatDate(worker.start_date, "")} />
               <Detail
                 label="Compensation"
                 value={

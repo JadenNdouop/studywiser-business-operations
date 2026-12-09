@@ -6,13 +6,12 @@ import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { LoadingState } from "@/components/states/loading-state";
 import { EventFormDialog } from "@/components/operations/event-form-dialog";
 import { useOperations } from "@/lib/operations/store";
 import type { BusinessEvent } from "@/lib/operations/types";
 import { humanizeStatus } from "@/lib/status";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = [
@@ -25,6 +24,11 @@ function ymd(d: Date): string {
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
+}
+
+/** Day cells are narrow: "Claude renewal ($22)" reads as "Claude ($22)" there. */
+function chipLabel(title: string): string {
+  return title.replace(/\s+renewal\b/i, "").trim() || title;
 }
 
 export default function CalendarPage() {
@@ -98,8 +102,8 @@ export default function CalendarPage() {
       {!ready ? (
         <LoadingState />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-3">
-          <Card className="lg:col-span-2">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
+          <Card className="min-w-0">
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
               <CardTitle className="text-base">
                 {MONTHS[view.month]} {view.year}
@@ -138,7 +142,8 @@ export default function CalendarPage() {
               </div>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-7 border-l border-t">
+              <div className="overflow-hidden rounded-lg border">
+              <div className="-mb-px -mr-px grid grid-cols-7">
                 {WEEKDAYS.map((w) => (
                   <div
                     key={w}
@@ -158,19 +163,19 @@ export default function CalendarPage() {
                       key={key}
                       onClick={() => setAddDate(key)}
                       className={cn(
-                        "min-h-[84px] border-b border-r p-1.5 text-left align-top transition-colors hover:bg-muted/40",
+                        "flex min-h-[96px] flex-col items-stretch justify-start gap-1 border-b border-r p-2 text-left transition-colors hover:bg-muted/40",
                         !inMonth && "bg-muted/20 text-muted-foreground",
                       )}
                     >
                       <span
                         className={cn(
-                          "inline-flex h-6 w-6 items-center justify-center rounded-full text-xs tabular-nums",
+                          "inline-flex h-6 min-w-6 items-center justify-center self-start rounded-full px-1 text-xs font-medium tabular-nums",
                           isToday && "bg-primary font-semibold text-primary-foreground",
                         )}
                       >
                         {d.getDate()}
                       </span>
-                      <div className="mt-1 space-y-1">
+                      <div className="w-full min-w-0 space-y-1">
                         {dayEvents.slice(0, 3).map((e) => (
                           <span
                             key={e.id}
@@ -186,10 +191,10 @@ export default function CalendarPage() {
                                 setEditing(e);
                               }
                             }}
-                            className="block truncate rounded bg-primary/10 px-1 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/20"
+                            className="block truncate rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/20"
                             title={e.title}
                           >
-                            {e.title}
+                            {chipLabel(e.title)}
                           </span>
                         ))}
                         {dayEvents.length > 3 && (
@@ -201,6 +206,7 @@ export default function CalendarPage() {
                     </button>
                   );
                 })}
+              </div>
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
                 Click a day to add an event, or an event to edit it.
@@ -226,17 +232,13 @@ export default function CalendarPage() {
                         onClick={() => setEditing(e)}
                         className="flex w-full items-start justify-between gap-3 py-2.5 text-left hover:opacity-80"
                       >
-                        <div>
+                        <div className="min-w-0">
                           <p className="text-sm font-medium">{e.title}</p>
-                          <p className="text-xs tabular-nums text-muted-foreground">
-                            {e.event_date}
+                          <p className="text-xs text-muted-foreground">
+                            {formatDate(e.event_date)}
+                            {e.event_type && ` · ${humanizeStatus(e.event_type)}`}
                           </p>
                         </div>
-                        {e.event_type && (
-                          <Badge variant="secondary" className="shrink-0">
-                            {humanizeStatus(e.event_type)}
-                          </Badge>
-                        )}
                       </button>
                     </li>
                   ))}

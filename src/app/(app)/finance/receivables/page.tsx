@@ -18,7 +18,7 @@ import {
   totalReceivable,
 } from "@/lib/finance/reporting";
 import type { Invoice } from "@/lib/finance/types";
-import { cn, formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency, formatDate } from "@/lib/utils";
 
 const BUCKET_LABEL: Record<string, string> = {
   current: "Current",
@@ -49,8 +49,8 @@ export default function ReceivablesPage() {
       sortable: true,
       cell: (i) => <span className="font-medium tabular-nums">{i.invoice_number}</span>,
     },
-    { id: "client", header: "Client", accessor: (i) => clientName(i.client_id) },
-    { id: "due", header: "Due", accessor: (i) => i.due_date ?? "", cell: (i) => i.due_date ?? "—" },
+    { id: "client", header: "Family", accessor: (i) => clientName(i.client_id) },
+    { id: "due", header: "Due", accessor: (i) => i.due_date ?? "", cell: (i) => formatDate(i.due_date) },
     {
       id: "age",
       header: "Age",
@@ -85,7 +85,7 @@ export default function ReceivablesPage() {
     <div className="space-y-6">
       <PageHeader
         title="Receivables"
-        description="What clients still owe you, and how overdue it is."
+        description="What families still owe, and how overdue it is."
       />
 
       {!ready ? (

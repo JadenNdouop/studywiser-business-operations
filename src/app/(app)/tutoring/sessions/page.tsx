@@ -16,20 +16,12 @@ import {
   REVIEW_STATUSES,
   type Session,
 } from "@/lib/tutoring/types";
+import { formatDate } from "@/lib/utils";
 
 export default function SessionsPage() {
   const { ready, sessions, updateSession } = useTutoring();
   const names = useNames();
   const [editing, setEditing] = React.useState<Session | null>(null);
-  const [view, setView] = React.useState<"all" | "unlinked" | "review">("all");
-
-  const shown = sessions.filter((s) =>
-    view === "unlinked"
-      ? !s.assignment_id
-      : view === "review"
-        ? s.review_status !== "approved"
-        : true,
-  );
 
   const columns: DataTableColumn<Session>[] = [
     {
@@ -39,7 +31,7 @@ export default function SessionsPage() {
       sortable: true,
       cell: (s) => (
         <div>
-          <div className="font-medium">{s.session_date ?? "—"}</div>
+          <div className="font-medium">{formatDate(s.session_date)}</div>
           <div className="text-xs text-muted-foreground">
             {[s.start_time, s.end_time].filter(Boolean).join("–")}
           </div>
@@ -61,7 +53,12 @@ export default function SessionsPage() {
       id: "money",
       header: "Charge / Pay",
       accessor: (s) => s.client_charge ?? 0,
-      cell: (s) => `${money(s.client_charge)} / ${money(s.tutor_compensation)}`,
+      cell: (s) =>
+        s.client_charge == null && s.tutor_compensation == null ? (
+          <span className="text-muted-foreground">—</span>
+        ) : (
+          <span className="tabular-nums">{`${money(s.client_charge)} / ${money(s.tutor_compensation)}`}</span>
+        ),
     },
     {
       id: "billing",
@@ -82,22 +79,25 @@ export default function SessionsPage() {
       ) : (
         <DataTable
           columns={columns}
-          data={shown}
+          data={sessions}
           rowKey={(s) => s.id}
           onRowClick={setEditing}
           searchPlaceholder="Search sessions…"
-          toolbar={
-            <select
-              aria-label="Filter sessions"
-              value={view}
-              onChange={(e) => setView(e.target.value as typeof view)}
-              className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-            >
-              <option value="all">All sessions</option>
-              <option value="unlinked">Not linked to an assignment</option>
-              <option value="review">Not approved yet</option>
-            </select>
-          }
+          filters={[
+            { id: "review", label: "Review", value: (s) => s.review_status },
+            { id: "attendance", label: "Attendance", value: (s) => s.attendance_status },
+            { id: "billing", label: "Billing", value: (s) => s.billing_status },
+            { id: "tutor", label: "Tutor", value: (s) => names.tutor(s.tutor_id) },
+            {
+              id: "linked",
+              label: "Assignment",
+              value: (s) => (s.assignment_id ? "linked" : "not_linked"),
+              options: [
+                ["linked", "Linked"],
+                ["not_linked", "Not linked"],
+              ],
+            },
+          ]}
           emptyTitle="No sessions"
           emptyDescription="Sessions arrive from the tutors' session log form."
         />

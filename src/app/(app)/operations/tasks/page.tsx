@@ -27,7 +27,7 @@ import { TaskFormDialog } from "@/components/operations/task-form-dialog";
 import { useOperations } from "@/lib/operations/store";
 import { TASK_STATUSES, type Task } from "@/lib/operations/types";
 import { humanizeStatus } from "@/lib/status";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 
 function isOverdue(t: Task): boolean {
   if (!t.due_date || t.status === "completed") return false;
@@ -142,7 +142,7 @@ export default function TasksPage() {
             isOverdue(t) && "font-medium text-destructive",
           )}
         >
-          {t.due_date ?? "—"}
+          {formatDate(t.due_date)}
         </span>
       ),
     },

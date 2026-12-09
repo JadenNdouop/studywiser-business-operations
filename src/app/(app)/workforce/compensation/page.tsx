@@ -105,8 +105,8 @@ export default function CompensationPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Compensation"
-        description="Every earning logged across your workforce."
+        title="Tutor Payroll"
+        description="Pay owed per session from the Tutor Payroll tab. The Monday payroll workflow adds lines as Pending Review."
       />
 
       {!ready ? (
@@ -117,10 +117,10 @@ export default function CompensationPage() {
           data={rows}
           rowKey={(r) => r.id}
           onRowClick={(r) => router.push(`/workforce/${r.worker_id}`)}
-          searchPlaceholder="Search by worker…"
+          searchPlaceholder="Search by tutor…"
           searchAccessor={(r) => r.workerName}
-          emptyTitle="No compensation logged"
-          emptyDescription="Pick a worker and log what they've earned."
+          emptyTitle="No payroll lines yet"
+          emptyDescription="The Monday payroll workflow adds a line per session."
           toolbar={
             <div className="flex items-center gap-2">
               <Select value={workerId} onValueChange={setWorkerId}>

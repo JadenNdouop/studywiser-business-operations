@@ -26,7 +26,7 @@ export function AppShell({ user, children }: AppShellProps) {
   return (
     <div className="min-h-svh">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r lg:block">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 lg:block">
         <SidebarContent />
       </aside>
 
@@ -42,7 +42,7 @@ export function AppShell({ user, children }: AppShellProps) {
 
       <div className="lg:pl-64">
         <Header user={user} onMenuClick={() => setMobileOpen(true)} />
-        <main className="mx-auto w-full max-w-7xl p-4 sm:p-6">{children}</main>
+        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-8 sm:py-8">{children}</main>
       </div>
     </div>
   );

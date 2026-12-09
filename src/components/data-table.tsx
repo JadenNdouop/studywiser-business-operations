@@ -6,6 +6,7 @@ import {
   ChevronsUpDown,
   ChevronUp,
   Search,
+  X,
 } from "lucide-react";
 
 import {
@@ -20,7 +21,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/states/empty-state";
 import { LoadingState } from "@/components/states/loading-state";
-import { cn } from "@/lib/utils";
+import { getStatusMeta } from "@/lib/status";
+import { cn, formatDate } from "@/lib/utils";
 
 export interface DataTableColumn<T> {
   /** Stable id for the column. */
@@ -36,6 +38,21 @@ export interface DataTableColumn<T> {
   headerClassName?: string;
 }
 
+/**
+ * A dropdown filter on the toolbar. Options default to the distinct values
+ * found in the data (status tokens get their proper labels).
+ */
+export interface DataTableFilter<T> {
+  id: string;
+  label: string;
+  value: (row: T) => string | null | undefined;
+  options?: [string, string][];
+  /** Selected on first render, e.g. "active". */
+  defaultValue?: string;
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
 interface DataTableProps<T> {
   columns: DataTableColumn<T>[];
   data: T[];
@@ -46,8 +63,10 @@ interface DataTableProps<T> {
   searchPlaceholder?: string;
   /** Custom searchable text per row (defaults to all column accessor values). */
   searchAccessor?: (row: T) => string;
-  /** Extra controls (filters) rendered on the toolbar, right of the search box. */
+  /** Extra controls rendered on the toolbar, right of the search box. */
   toolbar?: React.ReactNode;
+  /** Dropdown filters shown on the toolbar. */
+  filters?: DataTableFilter<T>[];
   onRowClick?: (row: T) => void;
   pageSize?: number;
   pageSizeOptions?: number[];
@@ -73,6 +92,7 @@ export function DataTable<T>({
   searchPlaceholder = "Search…",
   searchAccessor,
   toolbar,
+  filters = [],
   onRowClick,
   pageSize: initialPageSize = 10,
   pageSizeOptions = [10, 25, 50],
@@ -81,6 +101,29 @@ export function DataTable<T>({
   className,
 }: DataTableProps<T>) {
   const [query, setQuery] = React.useState("");
+  const initialPicks = React.useMemo(
+    () => Object.fromEntries(filters.filter((f) => f.defaultValue).map((f) => [f.id, f.defaultValue!])),
+    // Only on first render: later changes are the user's.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+  const [picks, setPicks] = React.useState<Record<string, string>>(initialPicks);
+  const filterOptions = React.useMemo(
+    () =>
+      filters.map((f) => {
+        if (f.options) return f.options;
+        const seen = new Set<string>();
+        for (const row of data) {
+          const v = f.value(row);
+          if (v) seen.add(v);
+        }
+        return [...seen]
+          .map((v): [string, string] => [v, /^[a-z0-9_]+$/.test(v) ? getStatusMeta(v).label : v])
+          .sort((a, b) => a[1].localeCompare(b[1]));
+      }),
+    [filters, data],
+  );
+  const activeFilters = filters.filter((f) => picks[f.id]);
   const [sort, setSort] = React.useState<SortState>(null);
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(initialPageSize);
@@ -99,9 +142,13 @@ export function DataTable<T>({
 
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return data;
-    return data.filter((row) => rowSearchText(row).includes(q));
-  }, [data, query, rowSearchText]);
+    return data.filter(
+      (row) =>
+        activeFilters.every((f) => (f.value(row) ?? "") === picks[f.id]) &&
+        (!q || rowSearchText(row).includes(q)),
+    );
+  }, [data, query, rowSearchText, activeFilters, picks]);
+  const narrowed = Boolean(query.trim()) || activeFilters.length > 0;
 
   const sorted = React.useMemo(() => {
     if (!sort) return filtered;
@@ -139,8 +186,8 @@ export function DataTable<T>({
 
   return (
     <div className={cn("space-y-3", className)}>
-      {(searchable || toolbar) && (
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      {(searchable || toolbar || filters.length > 0) && (
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
           {searchable ? (
             <div className="relative w-full sm:max-w-xs">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -158,11 +205,56 @@ export function DataTable<T>({
           ) : (
             <div />
           )}
-          {toolbar && <div className="flex items-center gap-2">{toolbar}</div>}
+          {(toolbar || filters.length > 0) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {toolbar}
+              {filters.map((f, i) => (
+                <label
+                  key={f.id}
+                  className={cn(
+                    "relative flex h-9 items-center rounded-lg border bg-card pl-3 text-sm transition-colors",
+                    picks[f.id] && "border-primary/40 bg-primary/5",
+                  )}
+                >
+                  <span className="pointer-events-none whitespace-nowrap text-muted-foreground">{f.label}:</span>
+                  <select
+                    value={picks[f.id] ?? ""}
+                    onChange={(e) => {
+                      setPicks((p) => ({ ...p, [f.id]: e.target.value }));
+                      setPage(0);
+                    }}
+                    className="h-full max-w-48 cursor-pointer appearance-none truncate bg-transparent pl-1.5 pr-7 font-medium outline-none [field-sizing:content]"
+                  >
+                    <option value="">All</option>
+                    {filterOptions[i].map(([v, label]) => (
+                      <option key={v} value={v}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-muted-foreground" />
+                </label>
+              ))}
+              {activeFilters.length > 0 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setPicks({});
+                    setPage(0);
+                  }}
+                  className="text-muted-foreground"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  Clear
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       )}
 
-      <div className="rounded-lg border">
+      <div className="overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_0_rgb(16_24_40/0.04)]">
         {isLoading ? (
           <div className="p-4">
             <LoadingState columns={columns.length} />
@@ -212,10 +304,10 @@ export function DataTable<T>({
                   <TableCell colSpan={columns.length} className="p-0">
                     <EmptyState
                       className="border-0"
-                      title={query ? "No matches" : emptyTitle}
+                      title={narrowed && data.length > 0 ? "No matches" : emptyTitle}
                       description={
-                        query
-                          ? `Nothing matches “${query}”.`
+                        narrowed && data.length > 0
+                          ? "Nothing matches the search or filters."
                           : emptyDescription
                       }
                     />
@@ -236,9 +328,7 @@ export function DataTable<T>({
                           col.className,
                         )}
                       >
-                        {col.cell
-                          ? col.cell(row)
-                          : (col.accessor?.(row) ?? "—")}
+                        {col.cell ? col.cell(row) : defaultCell(col.accessor?.(row))}
                       </TableCell>
                     ))}
                   </TableRow>
@@ -252,8 +342,9 @@ export function DataTable<T>({
       {!isLoading && sorted.length > 0 && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">
-            {sorted.length} {sorted.length === 1 ? "record" : "records"}
-            {query && ` (filtered)`}
+            {narrowed
+              ? `${sorted.length} of ${data.length} ${data.length === 1 ? "record" : "records"}`
+              : `${sorted.length} ${sorted.length === 1 ? "record" : "records"}`}
           </p>
           <div className="flex items-center gap-4">
             <label className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -299,4 +390,11 @@ export function DataTable<T>({
       )}
     </div>
   );
+}
+
+/** Plain cell value: dates read as "Dec 8, 2026", empty as a dash. */
+function defaultCell(v: string | number | null | undefined): React.ReactNode {
+  if (v === null || v === undefined || v === "") return "—";
+  if (typeof v === "string" && ISO_DATE.test(v)) return <span className="whitespace-nowrap">{formatDate(v)}</span>;
+  return v;
 }

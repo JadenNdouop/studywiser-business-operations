@@ -136,7 +136,7 @@ export function LeadFormDialog({
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit lead" : "New lead"}</DialogTitle>
+          <DialogTitle>{isEdit ? "Edit registration" : "New registration"}</DialogTitle>
           <DialogDescription>
             {isEdit
               ? "Update this lead's details."

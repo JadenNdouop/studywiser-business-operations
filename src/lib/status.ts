@@ -70,6 +70,30 @@ export const STATUS_REGISTRY: Record<string, StatusMeta> = {
   approved: { label: "Approved", variant: "success" },
   needs_review: { label: "Needs Review", variant: "destructive" },
 
+  // Tutor applications
+  new_application: { label: "New Application", variant: "info" },
+  under_review: { label: "Under Review", variant: "warning" },
+  invite_to_interview: { label: "Invite to Interview", variant: "info" },
+  interview_scheduled: { label: "Interview Scheduled", variant: "info" },
+  rejected: { label: "Rejected", variant: "muted" },
+  withdrawn: { label: "Withdrawn", variant: "muted" },
+
+  // Contact messages
+  new_message: { label: "New Message", variant: "info" },
+  replied: { label: "Replied", variant: "success" },
+  follow_up_needed: { label: "Follow-up Needed", variant: "warning" },
+  spam: { label: "Spam", variant: "muted" },
+  closed: { label: "Closed", variant: "muted" },
+
+  // Exceptions / automation log
+  open: { label: "Open", variant: "destructive" },
+  in_review: { label: "In Review", variant: "warning" },
+  resolved: { label: "Resolved", variant: "success" },
+  ignored: { label: "Ignored", variant: "muted" },
+  success: { label: "Success", variant: "success" },
+  failed: { label: "Failed", variant: "destructive" },
+  skipped: { label: "Skipped", variant: "muted" },
+
   // Priorities
   low: { label: "Low", variant: "muted" },
   medium: { label: "Medium", variant: "info" },

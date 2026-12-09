@@ -65,7 +65,7 @@ beforeEach(() => {
     ["InvoiceItemID", "InvoiceID", "SessionID", "ItemType", "Description", "Quantity", "UnitRate", "Amount"],
   ];
   tabs.Payments = [
-    ["PaymentID", "ParentID", "InvoiceID", "PaymentDate", "Amount", "Currency", "PaymentMethod", "TransactionReference", "Status", "Notes"],
+    ["PaymentID", "ParentID", "InvoiceID", "PaymentDate", "Amount", "Currency", "PaymentMethod", "TransactionReference", "Status", "Notes", "VerifiedBy"],
   ];
   tabs["Tutor Payroll"] = [
     ["PayrollID", "TutorID", "PayPeriodStart", "PayPeriodEnd", "PayableMinutes", "HourlyRate", "AmountOwed", "AmountPaid", "PaymentDate", "PaymentMethod", "TransactionReference", "PaymentBatchID", "Status", "Notes"],
@@ -137,6 +137,8 @@ describe("virtual tables", () => {
       { id: "b1b2c3d4-0000-4000-8000-000000000000", source: "manual", category: "consultation", description: "Intro session", amount: 25, date: "2026-12-14" },
     ]);
     expect(tabs.Payments).toHaveLength(3);
+    // Nothing from the bank backs a payment typed in on the dashboard.
+    expect(tabs.Payments.slice(1).map((r) => r[10])).toEqual(["Manual Entry", "Manual Entry"]);
     expect(await repo.select("payments")).toHaveLength(1);
     const revenue = await repo.select("revenue");
     expect(revenue.map((r) => [r.source, r.category, r.amount])).toEqual([

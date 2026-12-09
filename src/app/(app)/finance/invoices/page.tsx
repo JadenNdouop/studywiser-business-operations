@@ -22,7 +22,14 @@ import { useFinance } from "@/lib/finance/store";
 import { effectiveInvoiceStatus } from "@/lib/finance/reporting";
 import { useCrm } from "@/lib/crm/store";
 import type { Invoice } from "@/lib/finance/types";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatDate } from "@/lib/utils";
+
+/** "2026-12-05" → "Dec 2026", for the Month filter. */
+function monthOf(iso?: string): string | undefined {
+  if (!iso) return undefined;
+  const [y, m] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", year: "numeric" });
+}
 
 export default function InvoicesPage() {
   const { ready, invoices, deleteInvoice } = useFinance();
@@ -42,7 +49,7 @@ export default function InvoicesPage() {
     },
     {
       id: "client",
-      header: "Client",
+      header: "Family",
       accessor: (i) => clientName(i.client_id),
       sortable: true,
     },
@@ -56,7 +63,7 @@ export default function InvoicesPage() {
       id: "due",
       header: "Due",
       accessor: (i) => i.due_date ?? "",
-      cell: (i) => i.due_date ?? "—",
+      cell: (i) => formatDate(i.due_date),
     },
     {
       id: "total",
@@ -116,7 +123,7 @@ export default function InvoicesPage() {
     <div className="space-y-6">
       <PageHeader
         title="Invoices"
-        description="Bills to clients and what they've paid."
+        description="Weekly invoices to families, and what has been paid."
         actions={
           <Button asChild>
             <Link href="/finance/invoices/new">
@@ -133,11 +140,16 @@ export default function InvoicesPage() {
           columns={columns}
           data={invoices}
           rowKey={(i) => i.id}
+          filters={[
+            { id: "status", label: "Status", value: (i) => i.status },
+            { id: "family", label: "Family", value: (i) => clientName(i.client_id) },
+            { id: "month", label: "Month", value: (i) => monthOf(i.issue_date) },
+          ]}
           onRowClick={(i) => router.push(`/finance/invoices/${i.id}`)}
           searchPlaceholder="Search invoices…"
           searchAccessor={(i) => `${i.invoice_number} ${clientName(i.client_id)}`}
           emptyTitle="No invoices yet"
-          emptyDescription="Create your first invoice for a client."
+          emptyDescription="The Sunday workflow drafts these from approved sessions."
         />
       )}
 

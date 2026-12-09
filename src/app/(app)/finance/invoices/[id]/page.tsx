@@ -25,7 +25,7 @@ import { useFinance } from "@/lib/finance/store";
 import { effectiveInvoiceStatus } from "@/lib/finance/reporting";
 import { useCrm } from "@/lib/crm/store";
 import { humanizeStatus } from "@/lib/status";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatDate } from "@/lib/utils";
 
 export default function InvoiceDetailPage() {
   const params = useParams<{ id: string }>();
@@ -88,7 +88,7 @@ export default function InvoiceDetailPage() {
               )}
               {" · issued "}
               {inv.issue_date}
-              {inv.due_date ? ` · due ${inv.due_date}` : ""}
+              {inv.due_date ? ` · due ${formatDate(inv.due_date)}` : ""}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -176,7 +176,7 @@ export default function InvoiceDetailPage() {
                           {formatCurrency(p.amount)}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {p.payment_date}
+                          {formatDate(p.payment_date)}
                           {p.payment_method
                             ? ` · ${humanizeStatus(p.payment_method)}`
                             : ""}

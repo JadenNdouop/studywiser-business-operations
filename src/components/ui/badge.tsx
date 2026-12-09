@@ -5,19 +5,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 [&_svg]:size-3",
+  "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 [&_svg]:size-3",
   {
     variants: {
       variant: {
         default: "border-transparent bg-primary text-primary-foreground",
         secondary: "border-transparent bg-secondary text-secondary-foreground",
         destructive:
-          "border-transparent bg-destructive/10 text-destructive dark:bg-destructive/20",
+          "border-transparent bg-[#ffdad6] text-[#93000a] dark:bg-destructive/20 dark:text-red-300",
         success:
-          "border-transparent bg-success/10 text-success dark:bg-success/20",
+          "border-transparent bg-[#dcf9f0] text-[#007260] dark:bg-success/15 dark:text-success",
         warning:
-          "border-transparent bg-warning/15 text-warning dark:bg-warning/25",
-        info: "border-transparent bg-info/10 text-info dark:bg-info/20",
+          "border-transparent bg-[#fde8d8] text-[#8b4c11] dark:bg-warning/20 dark:text-orange-200",
+        info: "border-transparent bg-[#e3ebff] text-[#005da7] dark:bg-info/20 dark:text-blue-200",
         muted: "border-transparent bg-muted text-muted-foreground",
         outline: "text-foreground",
       },

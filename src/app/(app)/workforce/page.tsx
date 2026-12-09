@@ -6,7 +6,6 @@ import { MoreHorizontal, Plus } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { DataTable, type DataTableColumn } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
 import { LoadingState } from "@/components/states/loading-state";
@@ -17,39 +16,33 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { WorkerFormDialog } from "@/components/workforce/worker-form-dialog";
 import { useWorkforce } from "@/lib/workforce/store";
+import { useTutoring } from "@/lib/tutoring/store";
 import { outstandingForWorker } from "@/lib/workforce/reporting";
-import { WORKER_TYPES, type Worker } from "@/lib/workforce/types";
-import { humanizeStatus } from "@/lib/status";
+import type { Worker } from "@/lib/workforce/types";
 import { cn, formatCurrency } from "@/lib/utils";
-
-const RATE_SUFFIX: Record<string, string> = {
-  hourly: "/ hr",
-  per_session: "/ session",
-  salary: "/ period",
-  flat_rate: "flat",
-};
 
 export default function WorkforcePage() {
   const { ready, workers, records, items, deleteWorker } = useWorkforce();
+  const { assignments } = useTutoring();
   const router = useRouter();
-  const [type, setType] = React.useState("all");
   const [editing, setEditing] = React.useState<Worker | null>(null);
   const [deleting, setDeleting] = React.useState<Worker | null>(null);
 
-  const rows = React.useMemo(
-    () => (type === "all" ? workers : workers.filter((w) => w.worker_type === type)),
-    [workers, type],
-  );
+  const rows = workers;
+
+  // Tutor pay lives on each assignment; show the range a tutor is paid at.
+  const activeAssignments = (id: string) =>
+    assignments.filter((a) => a.tutor_id === id && a.status === "active");
+  const rateText = (w: Worker) => {
+    const rates = [...new Set(activeAssignments(w.id).map((a) => a.tutor_hourly_rate).filter((r): r is number => r != null))].sort(
+      (a, b) => a - b,
+    );
+    if (rates.length) return rates.map((r) => formatCurrency(r)).join(" – ") + "/hr";
+    return w.compensation_rate != null ? `${formatCurrency(w.compensation_rate)}/hr` : "—";
+  };
 
   const columns: DataTableColumn<Worker>[] = [
     {
@@ -62,18 +55,9 @@ export default function WorkforcePage() {
           <div className="font-medium">
             {w.first_name} {w.last_name}
           </div>
-          {w.role_title && (
-            <div className="text-xs text-muted-foreground">{w.role_title}</div>
-          )}
+          {w.email && <div className="text-xs text-muted-foreground">{w.email}</div>}
         </div>
       ),
-    },
-    {
-      id: "type",
-      header: "Type",
-      accessor: (w) => w.worker_type,
-      sortable: true,
-      cell: (w) => <Badge variant="secondary">{humanizeStatus(w.worker_type)}</Badge>,
     },
     {
       id: "status",
@@ -82,21 +66,19 @@ export default function WorkforcePage() {
       cell: (w) => <StatusBadge status={w.status} />,
     },
     {
-      id: "rate",
-      header: "Rate",
+      id: "students",
+      header: "Active assignments",
       align: "right",
-      accessor: (w) => w.compensation_rate ?? 0,
-      cell: (w) =>
-        w.compensation_rate != null ? (
-          <span className="tabular-nums">
-            {formatCurrency(w.compensation_rate)}{" "}
-            <span className="text-xs text-muted-foreground">
-              {w.compensation_type ? RATE_SUFFIX[w.compensation_type] : ""}
-            </span>
-          </span>
-        ) : (
-          "—"
-        ),
+      accessor: (w) => activeAssignments(w.id).length,
+      sortable: true,
+      cell: (w) => <span className="tabular-nums">{activeAssignments(w.id).length || "—"}</span>,
+    },
+    {
+      id: "rate",
+      header: "Pay rate",
+      align: "right",
+      accessor: (w) => rateText(w),
+      cell: (w) => <span className="tabular-nums">{rateText(w)}</span>,
     },
     {
       id: "outstanding",
@@ -153,13 +135,13 @@ export default function WorkforcePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Workforce"
-        description="Your tutors, contractors, and staff — and what they're owed."
+        title="Tutors"
+        description="Everyone who tutors for StudyWiser (Tutors tab), and what each is owed."
         actions={
           <WorkerFormDialog
             trigger={
               <Button>
-                <Plus className="h-4 w-4" /> New worker
+                <Plus className="h-4 w-4" /> New tutor
               </Button>
             }
           />
@@ -173,28 +155,14 @@ export default function WorkforcePage() {
           columns={columns}
           data={rows}
           rowKey={(w) => w.id}
+          filters={[{ id: "status", label: "Status", value: (w) => w.status }]}
           onRowClick={(w) => router.push(`/workforce/${w.id}`)}
-          searchPlaceholder="Search workers…"
+          searchPlaceholder="Search tutors…"
           searchAccessor={(w) =>
             `${w.first_name} ${w.last_name} ${w.role_title ?? ""} ${w.email ?? ""}`
           }
-          emptyTitle="No workers yet"
-          emptyDescription="Add your first tutor, contractor, or employee."
-          toolbar={
-            <Select value={type} onValueChange={setType}>
-              <SelectTrigger className="w-[160px]">
-                <SelectValue placeholder="All types" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All types</SelectItem>
-                {WORKER_TYPES.map((t) => (
-                  <SelectItem key={t} value={t}>
-                    {humanizeStatus(t)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          }
+          emptyTitle="No tutors yet"
+          emptyDescription="Tutors appear here once an application is approved."
         />
       )}
 

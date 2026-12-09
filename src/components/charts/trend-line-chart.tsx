@@ -58,7 +58,7 @@ export function TrendLineChart({
           {series.map((s, i) => (
             <Line
               key={s.key}
-              type="monotone"
+              type="linear"
               dataKey={s.key}
               name={s.label}
               stroke={s.color ?? CHART_COLORS[i % CHART_COLORS.length]}

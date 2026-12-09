@@ -5,6 +5,7 @@ import { FinanceProvider } from "@/lib/finance/store";
 import { WorkforceProvider } from "@/lib/workforce/store";
 import { OperationsProvider } from "@/lib/operations/store";
 import { TutoringProvider } from "@/lib/tutoring/store";
+import { OfficeProvider } from "@/lib/office/store";
 
 /**
  * All domain stores, mounted once for the whole app.
@@ -23,7 +24,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       <FinanceProvider>
         <WorkforceProvider>
           <OperationsProvider>
-            <TutoringProvider>{children}</TutoringProvider>
+            <TutoringProvider>
+              <OfficeProvider>{children}</OfficeProvider>
+            </TutoringProvider>
           </OperationsProvider>
         </WorkforceProvider>
       </FinanceProvider>

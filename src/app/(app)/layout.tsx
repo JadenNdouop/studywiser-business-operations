@@ -15,14 +15,17 @@ export default async function AppLayout({
   if (!user) redirect("/login");
 
   return (
-    <AppShell
-      user={{
-        fullName: user.fullName,
-        email: user.email,
-        roles: user.roles,
-      }}
-    >
-      <AppProviders>{children}</AppProviders>
-    </AppShell>
+    // Providers wrap the shell so the sidebar can show live counts.
+    <AppProviders>
+      <AppShell
+        user={{
+          fullName: user.fullName,
+          email: user.email,
+          roles: user.roles,
+        }}
+      >
+        {children}
+      </AppShell>
+    </AppProviders>
   );
 }

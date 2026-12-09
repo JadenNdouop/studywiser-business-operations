@@ -2,15 +2,15 @@
 
 import * as React from "react";
 import {
-  ArrowUpRight,
+  BellRing,
+  CalendarCheck,
   CheckCircle2,
-  DollarSign,
+  GraduationCap,
   TrendingUp,
-  Users,
   Wallet,
 } from "lucide-react";
 
-import { PageHeader } from "@/components/page-header";
+import { NeedsAttention } from "@/components/dashboard/needs-attention";
 import { DemoBanner } from "@/components/demo-banner";
 import { KpiCard } from "@/components/kpi-card";
 import { StatusBadge } from "@/components/status-badge";
@@ -23,20 +23,19 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { TrendLineChart } from "@/components/charts/trend-line-chart";
-import { ComparisonBarChart } from "@/components/charts/comparison-bar-chart";
-import {
-  BreakdownPieChart,
-  BreakdownLegend,
-} from "@/components/charts/breakdown-pie-chart";
+import { BarList } from "@/components/charts/bar-list";
 import { FunnelChart } from "@/components/charts/funnel-chart";
 import { useCrm } from "@/lib/crm/store";
 import { useFinance } from "@/lib/finance/store";
 import { useOperations } from "@/lib/operations/store";
+import { useTutoring } from "@/lib/tutoring/store";
+import { today } from "@/lib/finance/reporting";
+import { weekStats } from "@/lib/reporting/ops-signals";
 import {
   attentionItems,
   dashboardKpis,
   pipelineFunnel,
-  revenueByCategoryThisMonth,
+  revenueByFamilyThisMonth,
   revenueExpenseTrend,
 } from "@/lib/reporting/dashboard";
 import { formatCurrency, formatNumber } from "@/lib/utils";
@@ -52,8 +51,16 @@ export function DashboardView() {
   const crm = useCrm();
   const finance = useFinance();
   const ops = useOperations();
+  const tutoring = useTutoring();
 
-  const ready = crm.ready && finance.ready && ops.ready;
+  const ready = crm.ready && finance.ready && ops.ready && tutoring.ready;
+
+  const week = React.useMemo(
+    () => weekStats(tutoring.sessions, tutoring.students, tutoring.assignments, today()),
+    [tutoring.sessions, tutoring.students, tutoring.assignments],
+  );
+  const weekDelta =
+    week.lastWeekSessions > 0 ? ((week.sessions - week.lastWeekSessions) / week.lastWeekSessions) * 100 : undefined;
 
   const kpis = React.useMemo(
     () =>
@@ -71,9 +78,9 @@ export function DashboardView() {
     [finance.revenue, finance.expenses],
   );
 
-  const byCategory = React.useMemo(
-    () => revenueByCategoryThisMonth(finance.revenue, finance.expenses),
-    [finance.revenue, finance.expenses],
+  const byFamily = React.useMemo(
+    () => revenueByFamilyThisMonth(finance.revenue, crm.clients),
+    [finance.revenue, crm.clients],
   );
 
   const funnel = React.useMemo(
@@ -83,6 +90,7 @@ export function DashboardView() {
 
   const attention = React.useMemo(
     () =>
+      // Overdue invoices already lead the Needs attention panel above.
       attentionItems(
         finance.invoices,
         crm.leads,
@@ -90,7 +98,7 @@ export function DashboardView() {
         ops.vendors,
         ops.subscriptions,
         ops.events,
-      ),
+      ).filter((i) => i.id !== "overdue-invoices"),
     [
       finance.invoices,
       crm.leads,
@@ -103,12 +111,11 @@ export function DashboardView() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Executive Command Center"
-        description="A live view of the business — finance, sales, and operations at a glance."
-      />
+      <Greeting />
 
       <DemoBanner />
+
+      <NeedsAttention />
 
       {!ready ? (
         <LoadingState />
@@ -116,27 +123,28 @@ export function DashboardView() {
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <KpiCard
-              label="Revenue (This Month)"
+              label="Sessions this week"
+              value={`${formatNumber(week.sessions)} session${week.sessions === 1 ? "" : "s"}`}
+              icon={CalendarCheck}
+              delta={weekDelta}
+              deltaLabel={`${week.hours} hr${week.hours === 1 ? "" : "s"} · vs. same days last week`}
+            />
+            <KpiCard
+              label="Revenue (this month)"
               value={formatCurrency(kpis.revenueThisMonth)}
               icon={TrendingUp}
               delta={kpis.revenueDelta}
             />
             <KpiCard
-              label="Net Profit (This Month)"
-              value={formatCurrency(kpis.netThisMonth)}
-              icon={DollarSign}
-              delta={kpis.netDelta}
-            />
-            <KpiCard
-              label="Outstanding Receivables"
+              label="Outstanding balance"
               value={formatCurrency(kpis.outstandingReceivable)}
               icon={Wallet}
               invertTrend
             />
             <KpiCard
-              label="Active Clients"
-              value={formatNumber(kpis.activeClients)}
-              icon={Users}
+              label="Active students"
+              value={formatNumber(week.activeStudents)}
+              icon={GraduationCap}
             />
           </div>
 
@@ -165,27 +173,15 @@ export function DashboardView() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Revenue by Category</CardTitle>
-                <CardDescription>This month</CardDescription>
+                <CardTitle>Revenue by family</CardTitle>
+                <CardDescription>This month so far</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                {byCategory.length === 0 ? (
-                  <p className="py-12 text-center text-sm text-muted-foreground">
-                    No revenue recorded this month yet.
-                  </p>
-                ) : (
-                  <>
-                    <BreakdownPieChart
-                      data={byCategory}
-                      height={200}
-                      valueFormatter={compactCurrency}
-                    />
-                    <BreakdownLegend
-                      data={byCategory}
-                      valueFormatter={(v) => formatCurrency(v)}
-                    />
-                  </>
-                )}
+              <CardContent>
+                <BarList
+                  data={byFamily}
+                  valueFormatter={(v) => formatCurrency(v)}
+                  emptyText="No payments recorded this month yet."
+                />
               </CardContent>
             </Card>
           </div>
@@ -193,75 +189,66 @@ export function DashboardView() {
           <div className="grid gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle>Income vs. Expenses</CardTitle>
-                <CardDescription>Monthly comparison</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ComparisonBarChart
-                  data={trend}
-                  xKey="month"
-                  series={[
-                    { key: "revenue", label: "Income" },
-                    {
-                      key: "expenses",
-                      label: "Expenses",
-                      color: "var(--chart-3)",
-                    },
-                  ]}
-                  valueFormatter={compactCurrency}
-                />
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Sales Pipeline</CardTitle>
-                <CardDescription>Leads by stage</CardDescription>
+                <CardTitle>Registrations by stage</CardTitle>
+                <CardDescription>Where every family registration stands</CardDescription>
               </CardHeader>
               <CardContent>
                 <FunnelChart data={funnel} />
               </CardContent>
             </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <BellRing className="h-4 w-4 text-muted-foreground" />
+                  Coming up
+                </CardTitle>
+                <CardDescription>Renewals, follow-ups and dates on the calendar</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {attention.length === 0 ? (
+                  <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
+                    <CheckCircle2 className="h-4 w-4 text-success" />
+                    Nothing coming up.
+                  </div>
+                ) : (
+                  <ul className="divide-y">
+                    {attention.map((item) => (
+                      <li
+                        key={item.id}
+                        className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium">
+                            {item.title}
+                          </p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {item.meta}
+                          </p>
+                        </div>
+                        <StatusBadge status={item.status} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
           </div>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <ArrowUpRight className="h-4 w-4 text-primary" />
-                Attention Center
-              </CardTitle>
-              <CardDescription>What needs action right now</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {attention.length === 0 ? (
-                <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
-                  <CheckCircle2 className="h-4 w-4 text-success" />
-                  All clear — nothing needs attention right now.
-                </div>
-              ) : (
-                <ul className="divide-y">
-                  {attention.map((item) => (
-                    <li
-                      key={item.id}
-                      className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">
-                          {item.title}
-                        </p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {item.meta}
-                        </p>
-                      </div>
-                      <StatusBadge status={item.status} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
         </>
       )}
+    </div>
+  );
+}
+
+/** "Good morning" + today's date, in New York time. */
+function Greeting() {
+  const [now] = React.useState(() => new Date());
+  const hour = Number(now.toLocaleString("en-US", { timeZone: "America/New_York", hour: "numeric", hour12: false }));
+  const part = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const date = now.toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "long", month: "long", day: "numeric" });
+  return (
+    <div className="space-y-1">
+      <p className="text-sm text-muted-foreground">{date}</p>
+      <h1 className="text-2xl font-semibold tracking-tight">{part}</h1>
     </div>
   );
 }

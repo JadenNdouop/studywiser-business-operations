@@ -41,7 +41,7 @@ import {
   type ActivityType,
 } from "@/lib/crm/types";
 import { humanizeStatus } from "@/lib/status";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatDate } from "@/lib/utils";
 
 function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString(undefined, {
@@ -166,11 +166,11 @@ export default function LeadDetailPage() {
                 }
               />
               <Detail label="Date received" value={lead.date_received} />
-              <Detail label="Last contact" value={lead.last_contact_date} />
+              <Detail label="Last contact" value={formatDate(lead.last_contact_date, "")} />
               <Detail
                 icon={CalendarClock}
                 label="Next follow-up"
-                value={lead.next_follow_up_date}
+                value={formatDate(lead.next_follow_up_date, "")}
               />
               {lead.notes && (
                 <div className="sm:col-span-2">

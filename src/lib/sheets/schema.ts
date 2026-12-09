@@ -438,6 +438,7 @@ export const TABLES: Record<string, TableDef> = {
       payment_method: { col: "PaymentMethod" },
       reference_number: { col: "TransactionReference" },
       notes: { col: "Notes" },
+      verified_by: { col: "VerifiedBy" },
     },
     include: (row) => !!row.InvoiceID && row.Status !== "Refunded" && row.Status !== "Reversed",
     softDelete: { col: "Status", value: "Reversed" },
@@ -449,6 +450,8 @@ export const TABLES: Record<string, TableDef> = {
       if (isInsert) {
         out.Currency = "USD";
         out.Status = "Received";
+        // Typed in on the dashboard: nothing from the bank backs it yet.
+        if (!out.VerifiedBy) out.VerifiedBy = "Manual Entry";
       }
     },
   },
@@ -707,7 +710,112 @@ export const TABLES: Record<string, TableDef> = {
       }
     },
   },
+
+  // ----- Office: inbox, automation health, Sheet settings ----------------
+  applications: {
+    tab: "Applications",
+    fields: {
+      id: { col: "ApplicationID", ref: "APP" },
+      submitted_at: { col: "SubmittedAt", kind: "datetime" },
+      status: { col: "Status", label: { fallback: "new_application" } },
+      first_name: { col: "FirstName" },
+      last_name: { col: "LastName" },
+      email: { col: "Email" },
+      phone: { col: "Phone" },
+      zip: { col: "Zip" },
+      education: { col: "Education" },
+      grades: { col: "Grades" },
+      subjects: { col: "Subjects" },
+      experience: { col: "Experience" },
+      format: { col: "Format" },
+      days: { col: "Days" },
+      story: { col: "Story" },
+      qualifications: { col: "Qualifications" },
+      notes: { col: "Notes" },
+      source: { col: "Source" },
+      converted_tutor_id: { col: "ConvertedTutorID", ref: "TUT" },
+      reviewed_at: { col: "ReviewedAt", kind: "datetime" },
+      interview_invite_sent_at: { col: "InterviewInviteSentAt", kind: "datetime" },
+    },
+  },
+
+  contacts: {
+    tab: "Contacts",
+    fields: {
+      id: { col: "ContactID", ref: "CON" },
+      submitted_at: { col: "SubmittedAt", kind: "datetime" },
+      status: {
+        col: "Status",
+        label: { write: { follow_up_needed: "Follow-up Needed" }, fallback: "new_message" },
+      },
+      first_name: { col: "FirstName" },
+      last_name: { col: "LastName" },
+      email: { col: "Email" },
+      phone: { col: "Phone" },
+      message: { col: "Message" },
+      category: { col: "Category" },
+      replied_at: { col: "RepliedAt", kind: "datetime" },
+      notes: { col: "Notes" },
+      source: { col: "Source" },
+    },
+  },
+
+  exceptions: {
+    tab: "Exceptions",
+    fields: {
+      id: { col: "ExceptionID", ref: "EXC" },
+      created_at: { col: "CreatedAt", kind: "datetime" },
+      source: { col: "Source" },
+      source_record_id: { col: "SourceRecordID" },
+      related_table: { col: "RelatedTable" },
+      related_record_id: { col: "RelatedRecordID" },
+      exception_type: { col: "ExceptionType" },
+      severity: { col: "Severity", label: { fallback: "medium" } },
+      description: { col: "Description" },
+      status: { col: "Status", label: { fallback: "open" } },
+      assigned_to: { col: "AssignedTo" },
+      resolved_at: { col: "ResolvedAt", kind: "datetime" },
+      resolution: { col: "Resolution" },
+      notes: { col: "Notes" },
+    },
+  },
+
+  automation_log: {
+    tab: "Automation Log",
+    fields: {
+      id: { col: "LogID" },
+      workflow_name: { col: "WorkflowName" },
+      execution_id: { col: "ExecutionID" },
+      event_at: { col: "EventAt", kind: "datetime" },
+      source: { col: "Source" },
+      source_record_id: { col: "SourceRecordID" },
+      target_table: { col: "TargetTable" },
+      target_record_id: { col: "TargetRecordID" },
+      action: { col: "Action" },
+      status: { col: "Status", label: { fallback: "success" } },
+      error_message: { col: "ErrorMessage" },
+      notes: { col: "Notes" },
+    },
+  },
+
+  sheet_settings: {
+    tab: "Settings",
+    fields: {
+      id: { col: "SettingKey" },
+      value: { col: "SettingValue" },
+      data_type: { col: "DataType" },
+      category: { col: "Category" },
+      effective_from: { col: "EffectiveFrom", kind: "date" },
+      effective_to: { col: "EffectiveTo", kind: "date" },
+      status: { col: "Status", label: { fallback: "active" } },
+      description: { col: "Description" },
+      updated_at: { col: "UpdatedAt", kind: "datetime" },
+    },
+  },
 };
+
+/** Tables the dashboard only reads: the API refuses writes to them. */
+export const READ_ONLY_TABLES: ReadonlySet<string> = new Set(["automation_log", "sheet_settings"]);
 
 /**
  * Tables the dashboard reads and writes that have no tab of their own; the

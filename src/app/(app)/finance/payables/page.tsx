@@ -25,7 +25,7 @@ import {
 } from "@/lib/finance/reporting";
 import type { Expense } from "@/lib/finance/types";
 import { humanizeStatus } from "@/lib/status";
-import { cn, formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency, formatDate } from "@/lib/utils";
 
 const BUCKET_LABEL: Record<string, string> = {
   current: "Not yet due",
@@ -57,7 +57,7 @@ export default function PayablesPage() {
       header: "Category",
       accessor: (e) => humanizeStatus(e.category),
     },
-    { id: "due", header: "Due", accessor: (e) => e.due_date ?? "", cell: (e) => e.due_date ?? "—" },
+    { id: "due", header: "Due", accessor: (e) => e.due_date ?? "", cell: (e) => formatDate(e.due_date) },
     {
       id: "age",
       header: "Age",

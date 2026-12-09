@@ -47,6 +47,11 @@ export interface Payment {
   payment_method?: string;
   reference_number?: string;
   notes?: string;
+  /**
+   * What proves the money arrived: "Bank Alert", "Bank Statement",
+   * "Owner Transfer", "Invoice Email", "Owner Confirmed" or "Manual Entry".
+   */
+  verified_by?: string;
   created_at: string;
 }
 

@@ -16,19 +16,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { LeadFormDialog } from "@/components/crm/lead-form-dialog";
 import { useCrm } from "@/lib/crm/store";
 import { ALL_STAGES, type Lead } from "@/lib/crm/types";
+import { getStatusMeta } from "@/lib/status";
 import { humanizeStatus } from "@/lib/status";
-import { cn, formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency, formatDate } from "@/lib/utils";
 
 function followUpTone(date?: string): string {
   if (!date) return "text-muted-foreground";
@@ -41,19 +35,15 @@ function followUpTone(date?: string): string {
 export default function LeadsPage() {
   const { ready, leads, deleteLead } = useCrm();
   const router = useRouter();
-  const [stage, setStage] = React.useState<string>("all");
   const [editing, setEditing] = React.useState<Lead | null>(null);
   const [deleting, setDeleting] = React.useState<Lead | null>(null);
 
-  const rows = React.useMemo(
-    () => (stage === "all" ? leads : leads.filter((l) => l.pipeline_stage === stage)),
-    [leads, stage],
-  );
+  const rows = leads;
 
   const columns: DataTableColumn<Lead>[] = [
     {
       id: "name",
-      header: "Lead",
+      header: "Family",
       accessor: (l) => l.guardian_name,
       sortable: true,
       cell: (l) => (
@@ -103,7 +93,7 @@ export default function LeadsPage() {
       sortable: true,
       cell: (l) => (
         <span className={cn(followUpTone(l.next_follow_up_date))}>
-          {l.next_follow_up_date ?? "—"}
+          {formatDate(l.next_follow_up_date)}
         </span>
       ),
     },
@@ -142,13 +132,13 @@ export default function LeadsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Leads"
+        title="Registrations"
         description="Prospective families and where they are in the pipeline."
         actions={
           <LeadFormDialog
             trigger={
               <Button>
-                <Plus className="h-4 w-4" /> New lead
+                <Plus className="h-4 w-4" /> New registration
               </Button>
             }
           />
@@ -162,8 +152,17 @@ export default function LeadsPage() {
           columns={columns}
           data={rows}
           rowKey={(l) => l.id}
+          filters={[
+            {
+              id: "stage",
+              label: "Stage",
+              value: (l) => l.pipeline_stage,
+              options: ALL_STAGES.map((s): [string, string] => [s, getStatusMeta(s).label]),
+            },
+            { id: "source", label: "Source", value: (l) => l.lead_source },
+          ]}
           onRowClick={(l) => router.push(`/crm/leads/${l.id}`)}
-          searchPlaceholder="Search leads…"
+          searchPlaceholder="Search registrations…"
           searchAccessor={(l) =>
             [
               l.guardian_name,
@@ -176,23 +175,8 @@ export default function LeadsPage() {
               .filter(Boolean)
               .join(" ")
           }
-          emptyTitle="No leads yet"
-          emptyDescription="Add your first lead to start tracking the pipeline."
-          toolbar={
-            <Select value={stage} onValueChange={setStage}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="All stages" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All stages</SelectItem>
-                {ALL_STAGES.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {humanizeStatus(s)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          }
+          emptyTitle="No registrations yet"
+          emptyDescription="Registrations arrive from the website form."
         />
       )}
 

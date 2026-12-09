@@ -35,7 +35,8 @@ import {
   totalPayable,
   totalReceivable,
 } from "@/lib/finance/reporting";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatDate } from "@/lib/utils";
+import { PaymentProofSummary } from "@/components/finance/verified-by";
 
 function pctChange(current: number, prev: number): number | undefined {
   if (prev === 0) return undefined;
@@ -43,7 +44,7 @@ function pctChange(current: number, prev: number): number | undefined {
 }
 
 export default function FinanceOverviewPage() {
-  const { ready, invoices, revenue, expenses } = useFinance();
+  const { ready, invoices, payments, revenue, expenses } = useFinance();
   const { getClient } = useCrm();
   const router = useRouter();
 
@@ -57,6 +58,10 @@ export default function FinanceOverviewPage() {
   const expLast = expensesPaidInRange(expenses, lastMonth.from, lastMonth.to);
   const netThis = revThis - expThis;
   const netLast = revLast - expLast;
+
+  const paymentsThisMonth = payments.filter(
+    (p) => p.payment_date >= thisMonth.from && p.payment_date <= thisMonth.to,
+  );
 
   const ar = totalReceivable(invoices);
   const ap = totalPayable(expenses);
@@ -73,7 +78,7 @@ export default function FinanceOverviewPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Finance"
+        title="Finance Overview"
         description="Money in, money out, and what's outstanding — this month."
         actions={
           <Button asChild>
@@ -114,6 +119,8 @@ export default function FinanceOverviewPage() {
               icon={Wallet}
             />
           </div>
+
+          <PaymentProofSummary payments={paymentsThisMonth} />
 
           <div className="grid gap-4 lg:grid-cols-2">
             <Card>
@@ -189,7 +196,7 @@ export default function FinanceOverviewPage() {
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium">{e.payee}</p>
                           <p className="text-xs text-muted-foreground">
-                            {e.due_date ? `Due ${e.due_date}` : "No due date"}
+                            {e.due_date ? `Due ${formatDate(e.due_date)}` : "No due date"}
                           </p>
                         </div>
                         <div className="flex items-center gap-3">

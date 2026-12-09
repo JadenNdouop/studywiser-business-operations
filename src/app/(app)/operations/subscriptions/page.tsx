@@ -17,19 +17,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { SubscriptionFormDialog } from "@/components/operations/subscription-form-dialog";
 import { useOperations } from "@/lib/operations/store";
 import { renewalInfo } from "@/lib/operations/renewals";
 import type { Subscription } from "@/lib/operations/types";
-import { cn, formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency, formatDate } from "@/lib/utils";
 
 /** A subscription's cost expressed as a monthly figure. */
 function monthlyEquivalent(s: Subscription): number {
@@ -40,7 +33,6 @@ function monthlyEquivalent(s: Subscription): number {
 
 export default function SubscriptionsPage() {
   const { ready, subscriptions, vendors, deleteSubscription } = useOperations();
-  const [status, setStatus] = React.useState("active");
   const [editing, setEditing] = React.useState<Subscription | null>(null);
   const [deleting, setDeleting] = React.useState<Subscription | null>(null);
 
@@ -50,13 +42,7 @@ export default function SubscriptionsPage() {
     [vendors],
   );
 
-  const rows = React.useMemo(
-    () =>
-      status === "all"
-        ? subscriptions
-        : subscriptions.filter((s) => s.status === status),
-    [subscriptions, status],
-  );
+  const rows = subscriptions;
 
   const monthlyTotal = React.useMemo(
     () =>
@@ -120,7 +106,7 @@ export default function SubscriptionsPage() {
         if (!s.renewal_date) return "—";
         return (
           <div className="flex flex-col">
-            <span className="text-sm tabular-nums">{s.renewal_date}</span>
+            <span className="text-sm tabular-nums">{formatDate(s.renewal_date)}</span>
             {info && s.status === "active" && (
               <span
                 className={cn(
@@ -218,24 +204,13 @@ export default function SubscriptionsPage() {
             columns={columns}
             data={rows}
             rowKey={(s) => s.id}
+            filters={[{ id: "status", label: "Status", value: (s) => s.status, defaultValue: "active" }]}
             onRowClick={(s) => setEditing(s)}
             searchPlaceholder="Search subscriptions…"
             searchAccessor={(s) => `${s.service_name} ${s.category ?? ""}`}
             emptyTitle="No subscriptions here"
             emptyDescription="Add a recurring software or service cost."
-            toolbar={
-              <Select value={status} onValueChange={setStatus}>
-                <SelectTrigger className="w-[150px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="all">All</SelectItem>
-                  <SelectItem value="cancelled">Cancelled</SelectItem>
-                </SelectContent>
-              </Select>
-            }
-          />
+            />
         </>
       )}
 

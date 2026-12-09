@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
+import { Lexend } from "next/font/google";
 import { GeistMono } from "geist/font/mono";
 
 import { Providers } from "@/components/providers";
 import "./globals.css";
+
+const lexend = Lexend({ subsets: ["latin"], variable: "--font-lexend", display: "swap" });
 
 export const metadata: Metadata = {
   title: {
@@ -19,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
+      className={`${lexend.variable} ${GeistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
         <Providers>{children}</Providers>

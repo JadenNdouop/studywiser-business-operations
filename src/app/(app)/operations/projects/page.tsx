@@ -32,6 +32,7 @@ import {
   type Project,
 } from "@/lib/operations/types";
 import { humanizeStatus } from "@/lib/status";
+import { formatDate } from "@/lib/utils";
 
 export default function ProjectsPage() {
   const { ready, projects, tasks, deleteProject } = useOperations();
@@ -106,7 +107,7 @@ export default function ProjectsPage() {
       accessor: (p) => p.due_date ?? "",
       sortable: true,
       cell: (p) => (
-        <span className="text-sm tabular-nums">{p.due_date ?? "—"}</span>
+        <span className="text-sm tabular-nums">{formatDate(p.due_date)}</span>
       ),
     },
     {

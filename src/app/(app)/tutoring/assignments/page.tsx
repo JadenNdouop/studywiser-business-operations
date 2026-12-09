@@ -77,6 +77,11 @@ export default function AssignmentsPage() {
           columns={columns}
           data={assignments}
           rowKey={(a) => a.id}
+          filters={[
+            { id: "status", label: "Status", value: (a) => a.status },
+            { id: "tutor", label: "Tutor", value: (a) => names.tutor(a.tutor_id) },
+            { id: "billing", label: "Billing", value: (a) => a.billing_type },
+          ]}
           onRowClick={setEditing}
           searchPlaceholder="Search assignments…"
           emptyTitle="No assignments yet"

@@ -137,6 +137,25 @@ export function revenueByCategoryThisMonth(
     .sort((a, b) => b.value - a.value);
 }
 
+/** This month's revenue per family, largest first (top 6, the rest summed). */
+export function revenueByFamilyThisMonth(
+  revenue: RevenueEntry[],
+  clients: { id: string; family_name: string }[],
+): BreakdownSlice[] {
+  const { from, to } = monthRange();
+  const names = new Map(clients.map((c) => [c.id, c.family_name]));
+  const totals = new Map<string, number>();
+  for (const r of revenue) {
+    if (r.date < from || r.date > to) continue;
+    const name = (r.client_id && names.get(r.client_id)) || "Other";
+    totals.set(name, (totals.get(name) ?? 0) + r.amount);
+  }
+  const sorted = [...totals].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
+  if (sorted.length <= 6) return sorted;
+  const rest = sorted.slice(6).reduce((t, d) => t + d.value, 0);
+  return [...sorted.slice(0, 6), { name: "Everyone else", value: rest }];
+}
+
 /** Leads by pipeline stage, in funnel order (new → converted). */
 export function pipelineFunnel(leads: Lead[]): BreakdownSlice[] {
   const counts = new Map<PipelineStage, number>();

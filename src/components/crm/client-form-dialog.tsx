@@ -105,7 +105,7 @@ export function ClientFormDialog({
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit client" : "New client"}</DialogTitle>
+          <DialogTitle>{isEdit ? "Edit family" : "New family"}</DialogTitle>
           <DialogDescription>
             {isEdit
               ? "Update this client's details."

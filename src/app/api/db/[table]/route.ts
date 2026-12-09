@@ -15,7 +15,7 @@ import type { NextRequest } from "next/server";
 import { DEMO_MODE } from "@/lib/demo-mode";
 import { SheetsConfigError } from "@/lib/sheets/google";
 import * as repo from "@/lib/sheets/repo";
-import { isKnownTable } from "@/lib/sheets/schema";
+import { READ_ONLY_TABLES, isKnownTable } from "@/lib/sheets/schema";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -55,6 +55,9 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/db/[table]"
   const { table } = await ctx.params;
   const blocked = await guard(table);
   if (blocked) return blocked;
+  if (READ_ONLY_TABLES.has(table)) {
+    return Response.json({ error: `${table} is read-only here; change it in the Sheet` }, { status: 405 });
+  }
   let body: { action?: string; values?: unknown; filters?: repo.Filter[] };
   try {
     body = await req.json();

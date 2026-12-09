@@ -16,34 +16,20 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { VendorFormDialog } from "@/components/operations/vendor-form-dialog";
 import { useOperations } from "@/lib/operations/store";
 import { renewalInfo } from "@/lib/operations/renewals";
 import type { Vendor } from "@/lib/operations/types";
 import { humanizeStatus } from "@/lib/status";
-import { cn, formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency, formatDate } from "@/lib/utils";
 
 export default function VendorsPage() {
   const { ready, vendors, deleteVendor } = useOperations();
-  const [status, setStatus] = React.useState("all");
   const [editing, setEditing] = React.useState<Vendor | null>(null);
   const [deleting, setDeleting] = React.useState<Vendor | null>(null);
 
-  const rows = React.useMemo(
-    () =>
-      status === "all"
-        ? vendors
-        : vendors.filter((v) => v.status === status),
-    [vendors, status],
-  );
+  const rows = vendors;
 
   const columns: DataTableColumn<Vendor>[] = [
     {
@@ -99,7 +85,7 @@ export default function VendorsPage() {
         if (!v.renewal_date) return "—";
         return (
           <div className="flex flex-col">
-            <span className="text-sm tabular-nums">{v.renewal_date}</span>
+            <span className="text-sm tabular-nums">{formatDate(v.renewal_date)}</span>
             {info && v.status === "active" && (
               <span
                 className={cn(
@@ -174,6 +160,10 @@ export default function VendorsPage() {
           columns={columns}
           data={rows}
           rowKey={(v) => v.id}
+          filters={[
+            { id: "status", label: "Status", value: (v) => v.status },
+            { id: "category", label: "Category", value: (v) => v.category },
+          ]}
           onRowClick={(v) => setEditing(v)}
           searchPlaceholder="Search vendors…"
           searchAccessor={(v) =>
@@ -181,18 +171,6 @@ export default function VendorsPage() {
           }
           emptyTitle="No vendors yet"
           emptyDescription="Add your first supplier or service provider."
-          toolbar={
-            <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger className="w-[150px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="inactive">Inactive</SelectItem>
-              </SelectContent>
-            </Select>
-          }
         />
       )}
 

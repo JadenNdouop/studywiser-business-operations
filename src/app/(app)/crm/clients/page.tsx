@@ -107,13 +107,13 @@ export default function ClientsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Clients"
-        description="Active and past customer relationships."
+        title="Families"
+        description="Every family we tutor, current and past (Parents tab)."
         actions={
           <ClientFormDialog
             trigger={
               <Button>
-                <Plus className="h-4 w-4" /> New client
+                <Plus className="h-4 w-4" /> New family
               </Button>
             }
           />
@@ -127,15 +127,16 @@ export default function ClientsPage() {
           columns={columns}
           data={clients}
           rowKey={(c) => c.id}
+          filters={[{ id: "status", label: "Status", value: (c) => c.status }]}
           onRowClick={(c) => router.push(`/crm/clients/${c.id}`)}
-          searchPlaceholder="Search clients…"
+          searchPlaceholder="Search families…"
           searchAccessor={(c) =>
             [c.family_name, c.primary_contact_name, c.email, c.phone]
               .filter(Boolean)
               .join(" ")
           }
-          emptyTitle="No clients yet"
-          emptyDescription="Convert a lead, or add a client directly."
+          emptyTitle="No families yet"
+          emptyDescription="Families appear here once a registration is enrolled."
         />
       )}
 
