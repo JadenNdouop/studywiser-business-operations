@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { MoreHorizontal, Plus } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { DataTable, type DataTableColumn } from "@/components/data-table";
+import { DataTable, monthFilter, type DataTableColumn } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
 import { LoadingState } from "@/components/states/loading-state";
 import {
@@ -25,6 +26,16 @@ import { humanizeStatus } from "@/lib/status";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
 export default function ExpensesPage() {
+  // Reads ?month= from the address (the Home chart links here), so it needs a Suspense boundary.
+  return (
+    <React.Suspense fallback={<LoadingState />}>
+      <ExpensesPageView />
+    </React.Suspense>
+  );
+}
+
+function ExpensesPageView() {
+  const month = useSearchParams().get("month");
   const { ready, expenses, markExpensePaid, deleteExpense } = useFinance();
   const router = useRouter();
   const [editing, setEditing] = React.useState<Expense | null>(null);
@@ -139,9 +150,12 @@ export default function ExpensesPage() {
       ) : (
         <DataTable
           columns={columns}
+          key={month ?? "all"}
           data={expenses}
           rowKey={(e) => e.id}
           filters={[
+            // Cash basis, like the charts: a paid expense counts in the month it was paid.
+            monthFilter(expenses, (e) => e.payment_date ?? e.date, month),
             { id: "category", label: "Category", value: (e) => e.category },
             { id: "paid", label: "Payment", value: (e) => e.payment_status },
           ]}

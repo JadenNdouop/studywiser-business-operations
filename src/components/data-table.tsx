@@ -53,6 +53,26 @@ export interface DataTableFilter<T> {
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** A "Month" filter over a date field, newest month first (e.g. "Dec 2026"). */
+export function monthFilter<T>(
+  rows: T[],
+  date: (row: T) => string | null | undefined,
+  defaultValue?: string | null,
+): DataTableFilter<T> {
+  const month = (r: T) => date(r)?.slice(0, 7) || undefined;
+  const keys = [...new Set(rows.map(month).filter((k): k is string => !!k))].sort().reverse();
+  return {
+    id: "month",
+    label: "Month",
+    value: month,
+    options: keys.map((k): [string, string] => [
+      k,
+      new Date(`${k}-01T00:00:00`).toLocaleString("en-US", { month: "short", year: "numeric" }),
+    ]),
+    defaultValue: defaultValue && /^\d{4}-\d{2}$/.test(defaultValue) ? defaultValue : undefined,
+  };
+}
+
 interface DataTableProps<T> {
   columns: DataTableColumn<T>[];
   data: T[];

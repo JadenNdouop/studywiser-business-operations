@@ -22,7 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { TrendLineChart } from "@/components/charts/trend-line-chart";
+import { RevenueExpenseChart } from "@/components/charts/revenue-expense-chart";
 import { BarList } from "@/components/charts/bar-list";
 import { FunnelChart } from "@/components/charts/funnel-chart";
 import { useCrm } from "@/lib/crm/store";
@@ -155,19 +155,7 @@ export function DashboardView() {
                 <CardDescription>Last 6 months (cash basis)</CardDescription>
               </CardHeader>
               <CardContent>
-                <TrendLineChart
-                  data={trend}
-                  xKey="month"
-                  series={[
-                    { key: "revenue", label: "Revenue" },
-                    {
-                      key: "expenses",
-                      label: "Expenses",
-                      color: "var(--chart-3)",
-                    },
-                  ]}
-                  valueFormatter={compactCurrency}
-                />
+                <RevenueExpenseChart data={trend} valueFormatter={compactCurrency} />
               </CardContent>
             </Card>
 

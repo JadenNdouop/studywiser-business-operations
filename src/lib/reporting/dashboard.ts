@@ -94,6 +94,7 @@ export function dashboardKpis(
 
 export interface TrendPoint {
   month: string;
+  monthKey: string; // YYYY-MM
   revenue: number;
   expenses: number;
   // Index signature so the chart components (which take generic row maps)
@@ -112,6 +113,7 @@ export function revenueExpenseTrend(
     const m = monthOffset(-i);
     out.push({
       month: m.label,
+      monthKey: m.from.slice(0, 7), // YYYY-MM, for linking to that month
       revenue: revenueInRange(revenue, m.from, m.to),
       expenses: expensesPaidInRange(expenses, m.from, m.to),
     });

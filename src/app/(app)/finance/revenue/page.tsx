@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { MoreHorizontal, Plus } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { DataTable, type DataTableColumn } from "@/components/data-table";
+import { DataTable, monthFilter, type DataTableColumn } from "@/components/data-table";
 import { Badge } from "@/components/ui/badge";
 import { LoadingState } from "@/components/states/loading-state";
 import {
@@ -39,6 +40,16 @@ import { humanizeStatus } from "@/lib/status";
 import { formatCurrency } from "@/lib/utils";
 
 export default function RevenuePage() {
+  // Reads ?month= from the address (the Home chart links here), so it needs a Suspense boundary.
+  return (
+    <React.Suspense fallback={<LoadingState />}>
+      <RevenuePageView />
+    </React.Suspense>
+  );
+}
+
+function RevenuePageView() {
+  const month = useSearchParams().get("month");
   const { ready, revenue, addRevenue, deleteRevenue } = useFinance();
   const { clients, getClient } = useCrm();
 
@@ -244,8 +255,13 @@ export default function RevenuePage() {
       ) : (
         <DataTable
           columns={columns}
+          key={month ?? "all"}
           data={revenue}
           rowKey={(r) => r.id}
+          filters={[
+            monthFilter(revenue, (r) => r.date, month),
+            { id: "category", label: "Category", value: (r) => r.category },
+          ]}
           searchPlaceholder="Search revenue…"
           searchAccessor={(r) =>
             `${humanizeStatus(r.category)} ${r.description ?? ""} ${clientName(r.client_id)}`
