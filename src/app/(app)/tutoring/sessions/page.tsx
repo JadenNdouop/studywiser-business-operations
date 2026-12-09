@@ -2,7 +2,11 @@
 
 import * as React from "react";
 
+import { Check } from "lucide-react";
+
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DataTable, type DataTableColumn } from "@/components/data-table";
+import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/form-dialog";
 import { PageHeader } from "@/components/page-header";
 import { LoadingState } from "@/components/states/loading-state";
@@ -19,9 +23,27 @@ import {
 import { formatCurrency, formatDate, formatTimeRange } from "@/lib/utils";
 
 export default function SessionsPage() {
-  const { ready, sessions, assignments, updateSession } = useTutoring();
+  const { ready, sessions, assignments, updateSession, updateSessions } = useTutoring();
   const names = useNames();
   const [editing, setEditing] = React.useState<Session | null>(null);
+  const [picked, setPicked] = React.useState<Set<string>>(new Set());
+  const [confirmAll, setConfirmAll] = React.useState(false);
+  const [reviewing, setReviewing] = React.useState(false);
+
+  const waiting = sessions.filter((s) => needsReview(s));
+  const pickedIds = [...picked].filter((id) => waiting.some((s) => s.id === id));
+  const approve = (ids: string[]) => {
+    if (!ids.length) return;
+    updateSessions(ids, { review_status: "approved" });
+    setPicked(new Set());
+  };
+  const toggle = (id: string) =>
+    setPicked((p) => {
+      const n = new Set(p);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
 
   // What the family is charged and the tutor earns. Recorded amounts come from the
   // Sunday invoice run and the Monday payroll run; until then, show the expected
@@ -29,8 +51,11 @@ export default function SessionsPage() {
   const amounts = (s: Session): { charge: Est; pay: Est } => {
     const a = assignments.find((x) => x.id === s.assignment_id);
     const minutes = s.billable_minutes ?? s.actual_minutes ?? 0;
+    // We bill and pay by the hour: anything shorter counts as the minimum (same rule as the workflows).
     const est = (rate?: number, mins = minutes): Est =>
-      rate != null && mins > 0 ? { value: Math.round((rate * mins * 100) / 60) / 100, estimate: true } : null;
+      rate != null && mins > 0
+        ? { value: Math.round((rate * Math.max(mins, MIN_BILLED_MINUTES) * 100) / 60) / 100, estimate: true }
+        : null;
     const charge: Est =
       s.client_charge != null
         ? { value: s.client_charge, estimate: false }
@@ -46,7 +71,24 @@ export default function SessionsPage() {
     return { charge, pay };
   };
 
-  const columns: DataTableColumn<Session>[] = [
+  const allColumns: DataTableColumn<Session>[] = [
+    {
+      id: "pick",
+      header: "",
+      accessor: () => "",
+      className: "w-8 pr-0",
+      cell: (s) =>
+        needsReview(s) ? (
+          <input
+            type="checkbox"
+            aria-label="Select for approval"
+            checked={picked.has(s.id)}
+            onClick={(e) => e.stopPropagation()}
+            onChange={() => toggle(s.id)}
+            className="size-4 cursor-pointer accent-[var(--primary)]"
+          />
+        ) : null,
+    },
     {
       id: "date",
       header: "Date",
@@ -56,7 +98,9 @@ export default function SessionsPage() {
         <div>
           <div className="whitespace-nowrap font-medium">{formatDate(s.session_date)}</div>
           <div className="whitespace-nowrap text-xs text-muted-foreground">
-            {formatTimeRange(s.start_time, s.end_time)}
+            {[formatTimeRange(s.start_time, s.end_time), s.actual_minutes != null ? `${s.actual_minutes} min` : ""]
+              .filter(Boolean)
+              .join(" · ")}
           </div>
         </div>
       ),
@@ -64,7 +108,6 @@ export default function SessionsPage() {
     { id: "tutor", header: "Tutor", accessor: (s) => names.tutor(s.tutor_id), sortable: true, className: "whitespace-nowrap" },
     { id: "parent", header: "Family", accessor: (s) => names.parent(s.parent_id), sortable: true, className: "whitespace-nowrap" },
     { id: "assignment", header: "Assignment", accessor: (s) => (s.assignment_id ? names.assignment(s.assignment_id) : "Not linked") },
-    { id: "minutes", header: "Mins", accessor: (s) => s.actual_minutes ?? "", align: "right" },
     {
       id: "attendance",
       header: "Attendance",
@@ -85,6 +128,25 @@ export default function SessionsPage() {
       cell: (s) => <Amount a={amounts(s).pay} />,
     },
     {
+      id: "review",
+      header: "Review",
+      accessor: (s) => s.review_status ?? "",
+      cell: (s) =>
+        needsReview(s) ? (
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-7 gap-1 px-2 text-xs"
+            onClick={(e) => {
+              e.stopPropagation();
+              approve([s.id]);
+            }}
+          >
+            <Check className="size-3.5" /> Approve
+          </Button>
+        ) : null,
+    },
+    {
       id: "billing",
       header: "Billing",
       accessor: (s) => s.billing_status ?? "",
@@ -92,18 +154,74 @@ export default function SessionsPage() {
     },
   ];
 
+  // The tick boxes and Approve buttons only take up room while something needs review.
+  const showReview = reviewing && waiting.length > 0;
+  // In review mode the money columns make way for the tick boxes and Approve buttons.
+  const columns = showReview
+    ? allColumns.filter((c) => c.id !== "charge" && c.id !== "pay")
+    : allColumns.filter((c) => c.id !== "pick" && c.id !== "review");
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Sessions"
         description="Every logged session from the Sessions tab. Click one to fix its attendance, link it to an assignment, or review it."
       />
+      {ready && waiting.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#f3c99f] bg-[#fde8d8]/60 px-4 py-3 text-sm">
+          <span>
+            <span className="font-medium">{waiting.length === 1 ? "1 session needs" : `${waiting.length} sessions need`} review.</span>{" "}
+            {showReview && (
+              <span className="text-muted-foreground">
+                Approve one with its button, tick several and approve them together, or approve them all.
+              </span>
+            )}
+          </span>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setReviewing((r) => !r);
+                setPicked(new Set());
+              }}
+            >
+              {showReview ? "Show all sessions" : "Review them"}
+            </Button>
+            {pickedIds.length > 0 && (
+              <>
+                <Button size="sm" variant="ghost" onClick={() => setPicked(new Set())}>
+                  Clear
+                </Button>
+                <Button size="sm" onClick={() => approve(pickedIds)}>
+                  <Check className="size-4" /> Approve {pickedIds.length} selected
+                </Button>
+              </>
+            )}
+            <Button size="sm" variant={pickedIds.length ? "outline" : "default"} onClick={() => setConfirmAll(true)}>
+              Approve all {waiting.length}
+            </Button>
+          </div>
+        </div>
+      )}
+      <ConfirmDialog
+        open={confirmAll}
+        onOpenChange={setConfirmAll}
+        variant="default"
+        title={`Approve all ${waiting.length} sessions?`}
+        description="Each one is marked Approved in the Sessions tab. Approved, billable sessions go on the next Sunday invoice and Monday payroll."
+        confirmLabel="Approve all"
+        onConfirm={() => {
+          approve(waiting.map((s) => s.id));
+          setConfirmAll(false);
+        }}
+      />
       {!ready ? (
         <LoadingState />
       ) : (
         <DataTable
           columns={columns}
-          data={sessions}
+          data={showReview ? waiting : sessions}
           rowKey={(s) => s.id}
           onRowClick={setEditing}
           searchPlaceholder="Search sessions…"
@@ -161,6 +279,11 @@ export default function SessionsPage() {
 }
 
 type Est = { value: number; estimate: boolean } | null;
+
+/** Sessions are billed and paid as at least this many minutes (Settings: MinimumBillableMinutes). */
+const MIN_BILLED_MINUTES = 60;
+
+const needsReview = (s: Session) => s.review_status === "needs_review" || s.review_status === "pending_review";
 
 function Amount({ a }: { a: Est }) {
   if (!a) return <span className="text-muted-foreground">—</span>;

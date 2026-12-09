@@ -30,6 +30,8 @@ interface TutoringContextValue extends TutoringData {
   createAssignment: (input: NewAssignment) => string;
   updateAssignment: (id: string, patch: Partial<Assignment>) => void;
   updateSession: (id: string, patch: Partial<Session>) => void;
+  /** The same change on many sessions, written to the Sheet one row at a time. */
+  updateSessions: (ids: string[], patch: Partial<Session>) => void;
 }
 
 const TutoringContext = React.createContext<TutoringContextValue | null>(null);
@@ -142,6 +144,16 @@ export function TutoringProvider({ children }: { children: React.ReactNode }) {
           sessions: d.sessions.map((s) => (s.id === id ? { ...s, ...patch, id } : s)),
         }));
         fire(() => ok(db!.from("sessions").update(withoutId(patch)).eq("id", id)));
+      },
+      updateSessions(ids, patch) {
+        const set = new Set(ids);
+        setData((d) => ({
+          ...d,
+          sessions: d.sessions.map((s) => (set.has(s.id) ? { ...s, ...patch, id: s.id } : s)),
+        }));
+        fire(async () => {
+          for (const id of ids) await ok(db!.from("sessions").update(withoutId(patch)).eq("id", id));
+        });
       },
     };
   }, [data, ready, db, reload]);
