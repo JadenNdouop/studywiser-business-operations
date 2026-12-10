@@ -46,7 +46,7 @@ export default function SessionsPage() {
     });
 
   // What the family is charged and the tutor earns. Recorded amounts come from the
-  // Sunday invoice run and the Monday payroll run; until then, show the expected
+  // Sunday invoice run and the Friday payroll run; until then, show the expected
   // amount from the assignment's rates (in grey, marked "est.").
   const amounts = (s: Session): { charge: Est; pay: Est } => {
     const a = assignments.find((x) => x.id === s.assignment_id);
@@ -209,7 +209,7 @@ export default function SessionsPage() {
         onOpenChange={setConfirmAll}
         variant="default"
         title={`Approve all ${waiting.length} sessions?`}
-        description="Each one is marked Approved in the Sessions tab. Approved, billable sessions go on the next Sunday invoice and Monday payroll."
+        description="Each one is marked Approved in the Sessions tab. Approved, billable sessions go on the next Sunday invoice and Friday payroll."
         confirmLabel="Approve all"
         onConfirm={() => {
           approve(waiting.map((s) => s.id));

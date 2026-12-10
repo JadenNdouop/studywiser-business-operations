@@ -300,7 +300,7 @@ async function selectWorkerPayments(): Promise<{ payments: Rec[]; items: Rec[] }
   const items: Rec[] = [];
   for (const { row } of rows) {
     const batch = readText(row.PaymentBatchID);
-    // Only money actually sent: the Monday payroll gives lines a batch ID while they are still unpaid.
+    // Only money actually sent: the Friday payroll gives lines a batch ID while they are still unpaid.
     if (!batch || row.Status !== "Paid") continue;
     const paid = readNum(row.AmountPaid) ?? readNum(row.AmountOwed) ?? 0;
     const p =

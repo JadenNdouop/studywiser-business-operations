@@ -18,7 +18,7 @@ const WORKFLOWS: [string, string][] = [
   ["Website intake", "Registrations, applications and messages from the website forms"],
   ["Session log processing", "Tutor session logs → Sessions (every 10 minutes)"],
   ["Sunday draft invoices", "Sun 8am: invoices + unsent Gmail drafts for last week"],
-  ["Monday tutor payroll", "Mon 8am: Tutor Payroll lines to review; pays nobody"],
+  ["Friday tutor payroll", "Fri 8am: Tutor Payroll lines to review; pays nobody"],
   ["Invoice sent tracker", "Marks invoices Sent when the email leaves Gmail"],
   ["Zelle payments", "Records Zelle payments from bank alerts"],
   ["Daily check", "7:30am summary email + failure alerts"],

@@ -147,7 +147,7 @@ export default function CompensationPage() {
     <div className="space-y-6">
       <PageHeader
         title="Tutor Payroll"
-        description="What each tutor earned each week (Sunday to Saturday), from the Tutor Payroll tab. The Monday payroll adds last week's sessions."
+        description="What each tutor earned each week (Sunday to Saturday), from the Tutor Payroll tab. The Friday payroll adds last week's sessions."
       />
 
       {!ready ? (
@@ -165,7 +165,7 @@ export default function CompensationPage() {
           searchPlaceholder="Search by tutor…"
           searchAccessor={(w) => w.workerName}
           emptyTitle="No payroll lines yet"
-          emptyDescription="The Monday payroll adds each week's sessions."
+          emptyDescription="The Friday payroll adds each week's sessions."
           toolbar={
             <div className="flex items-center gap-2">
               <Select value={workerId} onValueChange={setWorkerId}>
