@@ -22,10 +22,12 @@ interface TutoringData {
 const EMPTY: TutoringData = { students: [], assignments: [], sessions: [] };
 
 export type NewAssignment = Partial<Omit<Assignment, "id">>;
+export type NewStudent = Partial<Omit<Student, "id">>;
 
 interface TutoringContextValue extends TutoringData {
   ready: boolean;
   reload: () => Promise<void>;
+  createStudent: (input: NewStudent) => string;
   updateStudent: (id: string, patch: Partial<Student>) => void;
   createAssignment: (input: NewAssignment) => string;
   updateAssignment: (id: string, patch: Partial<Assignment>) => void;
@@ -113,6 +115,17 @@ export function TutoringProvider({ children }: { children: React.ReactNode }) {
       ...data,
       ready,
       reload,
+      createStudent(input) {
+        const id = newId();
+        const s: Student = { status: "active", ...input, id };
+        setData((d) => ({ ...d, students: [s, ...d.students] }));
+        // Reload afterwards so the row shows its Sheet id (STU-…).
+        fire(async () => {
+          await ok(db!.from("students").insert(s));
+          await reload();
+        });
+        return id;
+      },
       updateStudent(id, patch) {
         setData((d) => ({
           ...d,

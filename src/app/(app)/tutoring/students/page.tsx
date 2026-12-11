@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Plus } from "lucide-react";
 
 import { DataTable, type DataTableColumn } from "@/components/data-table";
 import { FormDialog } from "@/components/form-dialog";
@@ -9,15 +10,17 @@ import { LoadingState } from "@/components/states/loading-state";
 import { StatusBadge } from "@/components/status-badge";
 import { SelectField, TextField, readForm } from "@/components/tutoring/fields";
 import { useNames } from "@/components/tutoring/lookups";
+import { Button } from "@/components/ui/button";
 import { useTutoring } from "@/lib/tutoring/store";
 import { STUDENT_STATUSES, type Student } from "@/lib/tutoring/types";
 
 const fullName = (s: Student) => [s.first_name, s.last_name].filter(Boolean).join(" ") || s.id;
 
 export default function StudentsPage() {
-  const { ready, students, updateStudent } = useTutoring();
+  const { ready, students, createStudent, updateStudent } = useTutoring();
   const names = useNames();
-  const [editing, setEditing] = React.useState<Student | null>(null);
+  const [editing, setEditing] = React.useState<Student | "new" | null>(null);
+  const current = editing === "new" ? undefined : (editing ?? undefined);
 
   const columns: DataTableColumn<Student>[] = [
     {
@@ -50,6 +53,11 @@ export default function StudentsPage() {
       <PageHeader
         title="Students"
         description="From the Students tab of the Operations Database. Click a student to edit."
+        actions={
+          <Button onClick={() => setEditing("new")}>
+            <Plus className="h-4 w-4" /> New student
+          </Button>
+        }
       />
       {!ready ? (
         <LoadingState />
@@ -71,25 +79,27 @@ export default function StudentsPage() {
       )}
       {editing && (
         <FormDialog
-          title={`Edit ${fullName(editing)}`}
+          title={current ? `Edit ${fullName(current)}` : "New student"}
           open
           onOpenChange={(o) => !o && setEditing(null)}
           onSubmit={(fd) => {
-            updateStudent(editing.id, readForm(fd, ["sessions_per_week"]) as Partial<Student>);
+            const patch = readForm(fd, ["sessions_per_week"]) as Partial<Student>;
+            if (current) updateStudent(current.id, patch);
+            else createStudent(patch);
             setEditing(null);
           }}
         >
           <div className="grid grid-cols-2 gap-3">
-            <TextField name="first_name" label="First name" defaultValue={editing.first_name} />
-            <TextField name="last_name" label="Last name" defaultValue={editing.last_name} />
-            <TextField name="grade" label="Grade" defaultValue={editing.grade} />
-            <TextField name="subjects" label="Subjects" defaultValue={editing.subjects} />
-            <SelectField name="parent_id" label="Parent" allowEmpty defaultValue={editing.parent_id} options={names.parentOptions} />
-            <SelectField name="tutor_id" label="Tutor" allowEmpty defaultValue={editing.tutor_id} options={names.tutorOptions} />
-            <SelectField name="status" label="Status" defaultValue={editing.status} options={STUDENT_STATUSES} />
-            <TextField name="sessions_per_week" label="Sessions / week" type="number" step="0.5" defaultValue={editing.sessions_per_week} />
+            <TextField name="first_name" label="First name" defaultValue={current?.first_name} />
+            <TextField name="last_name" label="Last name" defaultValue={current?.last_name} />
+            <TextField name="grade" label="Grade" defaultValue={current?.grade} />
+            <TextField name="subjects" label="Subjects" defaultValue={current?.subjects} />
+            <SelectField name="parent_id" label="Parent" allowEmpty defaultValue={current?.parent_id} options={names.parentOptions} />
+            <SelectField name="tutor_id" label="Tutor" allowEmpty defaultValue={current?.tutor_id} options={names.tutorOptions} />
+            <SelectField name="status" label="Status" defaultValue={current?.status ?? "active"} options={STUDENT_STATUSES} />
+            <TextField name="sessions_per_week" label="Sessions / week" type="number" step="0.5" defaultValue={current?.sessions_per_week} />
           </div>
-          <TextField name="notes" label="Notes" defaultValue={editing.notes} />
+          <TextField name="notes" label="Notes" defaultValue={current?.notes} />
         </FormDialog>
       )}
     </div>
