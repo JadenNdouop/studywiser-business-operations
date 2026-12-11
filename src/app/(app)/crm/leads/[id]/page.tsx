@@ -35,6 +35,8 @@ import { EmptyState } from "@/components/states/empty-state";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { LeadFormDialog } from "@/components/crm/lead-form-dialog";
 import { useCrm } from "@/lib/crm/store";
+import { useTutoring } from "@/lib/tutoring/store";
+import { splitName } from "@/lib/sheets/convert";
 import {
   ACTIVITY_TYPES,
   ALL_STAGES,
@@ -65,6 +67,7 @@ export default function LeadDetailPage() {
     convertLead,
     deleteLead,
   } = useCrm();
+  const { students, createStudent } = useTutoring();
 
   const [deleting, setDeleting] = React.useState(false);
   const [converting, setConverting] = React.useState(false);
@@ -330,10 +333,31 @@ export default function LeadDetailPage() {
         onOpenChange={setConverting}
         variant="default"
         title="Convert to client?"
-        description="This creates a client record from this lead and marks the lead as converted. The lead stays in your history."
+        description="This adds the family to Parents and the student to Students (name, grade and subjects from the registration), and marks the registration as converted. It stays in your history."
         confirmLabel="Convert"
         onConfirm={() => {
-          convertLead(lead.id);
+          const wasConverted = Boolean(lead.converted_client_id);
+          const parentId = convertLead(lead.id);
+          // Also add the student from the registration, linked to the new
+          // parent, unless this registration already has a student row.
+          if (
+            parentId &&
+            !wasConverted &&
+            lead.student_name &&
+            !students.some((s) => s.registration_id === lead.id)
+          ) {
+            const n = splitName(lead.student_name);
+            createStudent({
+              first_name: n.first,
+              last_name: n.last,
+              grade: lead.grade,
+              subjects: lead.subject_needed,
+              parent_id: parentId,
+              registration_id: lead.id,
+              enrollment_date: new Date().toISOString().slice(0, 10),
+              status: "active",
+            });
+          }
           setConverting(false);
         }}
       />
