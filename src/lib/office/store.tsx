@@ -25,6 +25,7 @@ interface OfficeContextValue extends OfficeData {
   ready: boolean;
   reload: () => Promise<void>;
   updateApplication: (id: string, patch: Partial<Application>) => void;
+  deleteApplication: (id: string) => void;
   updateContact: (id: string, patch: Partial<ContactMessage>) => void;
   updateException: (id: string, patch: Partial<OpsException>) => void;
 }
@@ -92,6 +93,18 @@ export function OfficeProvider({ children }: { children: React.ReactNode }) {
       ready,
       reload,
       updateApplication: (id, patch) => patchIn("applications", "applications", id, patch),
+      deleteApplication: (id) => {
+        setData((d) => ({ ...d, applications: d.applications.filter((a) => a.id !== id) }));
+        if (!db) return;
+        Promise.resolve(db.from("applications").delete().eq("id", id))
+          .then(({ error }) => {
+            if (error) throw new Error(error.message);
+          })
+          .catch((err) => {
+            console.error("[office] delete failed, reloading", err);
+            void reload();
+          });
+      },
       updateContact: (id, patch) => patchIn("contacts", "contacts", id, patch),
       updateException: (id, patch) => patchIn("exceptions", "exceptions", id, patch),
     };

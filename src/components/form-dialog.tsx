@@ -30,6 +30,8 @@ interface FormDialogProps {
   isSubmitting?: boolean;
   submitDisabled?: boolean;
   contentClassName?: string;
+  /** Optional extra action shown at the left of the footer (e.g. Delete). */
+  footerStart?: React.ReactNode;
 }
 
 /**
@@ -50,6 +52,7 @@ export function FormDialog({
   isSubmitting = false,
   submitDisabled = false,
   contentClassName,
+  footerStart,
 }: FormDialogProps) {
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     if (!onSubmit) return;
@@ -68,6 +71,7 @@ export function FormDialog({
         <form onSubmit={handleSubmit}>
           <div className="space-y-4 py-1">{children}</div>
           <DialogFooter className="mt-6">
+            {footerStart && <div className="mr-auto">{footerStart}</div>}
             <Button
               type="button"
               variant="outline"
